@@ -1,14 +1,22 @@
-# Welcome to your Lovable project
+# Mealai
+
+Extract text and images lets turn this into a cook book app
+Premium app
+That also suggest breakfast lunch and dinner
+Also allow apps to ask me what incredents i have at home 
+Tgen it uses those to suggest a meal having the time of the day in mind
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://mealai.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/6b1eac6f-7be3-451c-b670-eedb069a3972).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +28,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
