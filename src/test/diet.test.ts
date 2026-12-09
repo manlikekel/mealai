@@ -2,9 +2,27 @@ import { describe, expect, it } from "vitest";
 import { baseServings, matchesDiet, niceNumber, scaleLine } from "@/lib/diet";
 import { recipes, type Recipe } from "@/lib/recipes";
 
-const r = (ingredients: string[], directions: string[] = [], extra: Partial<Recipe> = {}): Recipe => ({
-  slug: "x", title: "x", category: "Soup", page: 1, description: "", servings: "4 people", prepMinutes: 10, cookMinutes: 30,
-  difficulty: "Easy", mealTimes: ["lunch"], keyIngredients: [], ingredients, beforeYouCook: [], directions, tips: [], ...extra,
+const r = (
+  ingredients: string[],
+  directions: string[] = [],
+  extra: Partial<Recipe> = {},
+): Recipe => ({
+  slug: "x",
+  title: "x",
+  category: "Soup",
+  page: 1,
+  description: "",
+  servings: "4 people",
+  prepMinutes: 10,
+  cookMinutes: 30,
+  difficulty: "Easy",
+  mealTimes: ["lunch"],
+  keyIngredients: [],
+  ingredients,
+  beforeYouCook: [],
+  directions,
+  tips: [],
+  ...extra,
 });
 
 describe("diet filters", () => {
@@ -32,7 +50,9 @@ describe("portion scaling", () => {
     expect(scaleLine("2 cups rice", 0.5)).toBe("1 cups rice");
     expect(scaleLine("100g (3.5 oz) chicken breast", 2)).toBe("200g (7 oz) chicken breast");
     expect(scaleLine("1/2 tsp salt", 2)).toBe("1 tsp salt");
-    expect(scaleLine("A pinch of salt (from 12 months)", 2)).toBe("A pinch of salt (from 12 months)");
+    expect(scaleLine("A pinch of salt (from 12 months)", 2)).toBe(
+      "A pinch of salt (from 12 months)",
+    );
     expect(niceNumber(1.5)).toBe("1 ½");
     expect(niceNumber(0.33)).toBe("⅓");
   });
