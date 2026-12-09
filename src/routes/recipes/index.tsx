@@ -50,7 +50,8 @@ function RecipesPage() {
   const { t } = useLang();
   const list = useMemo(() => {
     const term = (q ?? "").toLowerCase().trim();
-    return applyDiets(recipes, diet).filter(
+    const ordered = [...recipes].sort((a, b) => Number(a.category.startsWith("Kids")) - Number(b.category.startsWith("Kids")));
+    return applyDiets(ordered, diet).filter(
       (r) =>
         (!category || r.category === category) &&
         (!meal || r.mealTimes.includes(meal)) &&
