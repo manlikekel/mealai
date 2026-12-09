@@ -1,14 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ChefHat, Coffee, Moon, Sun, Sunset } from "lucide-react";
+import { ArrowRight, ChefHat, Coffee, Moon, Shuffle, Sun, Sunset } from "lucide-react";
 import { InstallButton } from "@/components/InstallButton";
 import { RecipeCard } from "@/components/RecipeCard";
+import { applyDiets, useDiet } from "@/lib/diet";
 import { greeting, useMealTime, usePantry } from "@/lib/pantry";
+import { useDailySeed } from "@/lib/personal";
+import { dayKey } from "@/lib/plan";
 import {
   categories,
   dailyPick,
   mealLabel,
   recipes,
   suggestFromPantry,
+  type Recipe,
   type MealTime,
 } from "@/lib/recipes";
 
@@ -38,10 +42,20 @@ function Today() {
   const { meal, now } = useMealTime();
   const pantry = usePantry();
   const date = now ?? new Date(0);
-  const menu = day.map((m) => ({ meal: m, recipe: dailyPick(m, date) }));
-  const fromKitchen = pantry.items.length ? suggestFromPantry(pantry.items, meal).slice(0, 3) : [];
+  const { diet } = useDiet();
+  const pool = applyDiets(recipes, diet);
+  const daily = useDailySeed(now ? dayKey(now) : "");
+  const live = !!now && daily.ready;
+  const pickFor = (m: MealTime) =>
+    dailyPick(m, date, pool, daily.seed) ?? dailyPick(m, date, recipes, daily.seed);
+  const menu = day.map((m) => ({ meal: m, recipe: pickFor(m) }));
+  const nowPick = pickFor(meal);
+  const shuffle = () => daily.shuffle();
+  const fromKitchen = pantry.items.length
+    ? suggestFromPantry(pantry.items, meal, pool).slice(0, 3)
+    : [];
   const Icon = mealIcon[meal];
-  const quick = recipes
+  const quick = pool
     .filter(
       (r) =>
         r.prepMinutes + r.cookMinutes <= 45 &&
@@ -82,7 +96,11 @@ function Today() {
               </Link>
             </div>
           </div>
-          <NowCard meal={meal} />
+          {live && nowPick ? (
+            <NowCard meal={meal} pick={nowPick} onShuffle={shuffle} />
+          ) : (
+            <div className="aspect-[4/3] animate-pulse rounded-3xl bg-ink-foreground/5" />
+          )}
         </div>
       </section>
 
@@ -94,11 +112,18 @@ function Today() {
             </p>
             <h2 className="mt-1 font-display text-3xl md:text-4xl">Breakfast, lunch & dinner</h2>
           </div>
-          <p className="hidden text-sm text-muted-foreground md:block">Changes every day</p>
+          <button
+            onClick={shuffle}
+            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition hover:border-primary hover:text-primary active:scale-95"
+          >
+            <Shuffle className="h-4 w-4" /> Shuffle
+          </button>
         </div>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {menu.map(({ meal: m, recipe }) =>
-            recipe ? (
+            !live ? (
+              <div key={m} className="aspect-[4/5] animate-pulse rounded-2xl bg-muted" />
+            ) : recipe ? (
               <div
                 key={m}
                 className={
@@ -217,38 +242,52 @@ function Today() {
   );
 }
 
-function NowCard({ meal }: { meal: MealTime }) {
-  const { now } = useMealTime();
-  const pick = dailyPick(meal, now ?? new Date(0));
-  if (!pick) return null;
+function NowCard({
+  meal,
+  pick,
+  onShuffle,
+}: {
+  meal: MealTime;
+  pick: Recipe;
+  onShuffle: () => void;
+}) {
   return (
-    <Link
-      to="/recipes/$slug"
-      params={{ slug: pick.slug }}
-      className="group relative block overflow-hidden rounded-3xl bg-ink-foreground/5 ring-1 ring-ink-foreground/10"
-    >
-      <div className="aspect-[4/3] overflow-hidden">
-        {pick.image ? (
-          <img
-            src={pick.image}
-            alt={pick.title}
-            className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center font-display text-6xl text-gold">
-            {pick.title.charAt(0)}
-          </div>
-        )}
-      </div>
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/80 to-transparent p-6 pt-16">
-        <p className="text-xs font-semibold uppercase tracking-widest text-gold">
-          Chef's pick · {mealLabel[meal]}
-        </p>
-        <p className="mt-1 font-display text-2xl">{pick.title}</p>
-        <p className="mt-1 text-sm text-ink-foreground/70">
-          {pick.prepMinutes + pick.cookMinutes} min · {pick.difficulty}
-        </p>
-      </div>
-    </Link>
+    <div className="relative">
+      <Link
+        to="/recipes/$slug"
+        params={{ slug: pick.slug }}
+        className="group relative block overflow-hidden rounded-3xl bg-ink-foreground/5 ring-1 ring-ink-foreground/10"
+      >
+        <div className="aspect-[4/3] overflow-hidden">
+          {pick.image ? (
+            <img
+              src={pick.image}
+              alt={pick.title}
+              className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center font-display text-6xl text-gold">
+              {pick.title.charAt(0)}
+            </div>
+          )}
+        </div>
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/80 to-transparent p-6 pt-16">
+          <p className="text-xs font-semibold uppercase tracking-widest text-gold">
+            Chef's pick · {mealLabel[meal]}
+          </p>
+          <p className="mt-1 font-display text-2xl">{pick.title}</p>
+          <p className="mt-1 text-sm text-ink-foreground/70">
+            {pick.prepMinutes + pick.cookMinutes} min · {pick.difficulty}
+          </p>
+        </div>
+      </Link>
+      <button
+        onClick={onShuffle}
+        aria-label="Shuffle today's picks"
+        className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-ink/60 px-3 py-2 text-sm font-medium text-ink-foreground backdrop-blur-md transition hover:bg-ink/80 active:scale-95"
+      >
+        <Shuffle className="h-4 w-4" /> Shuffle
+      </button>
+    </div>
   );
 }

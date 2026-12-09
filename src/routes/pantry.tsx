@@ -3,10 +3,13 @@ import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { useState } from "react";
+import { DietChips } from "@/components/DietChips";
+import { FridgeScanner } from "@/components/FridgeScanner";
 import { RecipeCard } from "@/components/RecipeCard";
+import { applyDiets, useDiet } from "@/lib/diet";
 import { askChef } from "@/lib/chef.functions";
 import { commonIngredients, useMealTime, usePantry } from "@/lib/pantry";
-import { getRecipe, mealLabel, suggestFromPantry, type MealTime } from "@/lib/recipes";
+import { getRecipe, mealLabel, recipes, suggestFromPantry, type MealTime } from "@/lib/recipes";
 
 export const Route = createFileRoute("/pantry")({
   head: () => ({
@@ -32,7 +35,8 @@ function PantryPage() {
   const [text, setText] = useState("");
   const [note, setNote] = useState("");
 
-  const suggestions = suggestFromPantry(pantry.items, meal);
+  const { diet } = useDiet();
+  const suggestions = suggestFromPantry(pantry.items, meal, applyDiets(recipes, diet));
   // "Ready" = nothing missing, or one thing missing when most of the dish is covered.
   const isReady = (x: (typeof suggestions)[number]) =>
     x.missing.length === 0 || (x.missing.length === 1 && x.have.length >= 2);
@@ -41,7 +45,8 @@ function PantryPage() {
 
   const chefFn = useServerFn(askChef);
   const chef = useMutation({
-    mutationFn: () => chefFn({ data: { pantry: pantry.items, meal, note: note || undefined } }),
+    mutationFn: () =>
+      chefFn({ data: { pantry: pantry.items, meal, note: note || undefined, diet } }),
   });
 
   const submit = (e: React.FormEvent) => {
@@ -61,6 +66,10 @@ function PantryPage() {
         {now ? `, with ${mealLabel[meal].toLowerCase()} in mind` : ""}. Your list is saved on this
         device.
       </p>
+
+      <div className="mt-8">
+        <FridgeScanner have={pantry.items} onAdd={(items) => pantry.add(items.join(","))} />
+      </div>
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.4fr]">
         <section className="min-w-0 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
@@ -146,13 +155,14 @@ function PantryPage() {
             ))}
           </div>
 
+          <div className="mt-4">
+            <DietChips compact />
+          </div>
+
           <div className="mt-6 rounded-3xl bg-ink p-6 text-ink-foreground">
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-gold" />
               <h2 className="font-display text-2xl">Ask the chef</h2>
-              <span className="ml-auto rounded-full bg-gold px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
-                Premium
-              </span>
             </div>
             <p className="mt-2 text-sm text-ink-foreground/70">
               AI picks the best three dishes for {mealLabel[meal].toLowerCase()} from your

@@ -1,5 +1,17 @@
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Timer, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Mic,
+  MicOff,
+  Pause,
+  Play,
+  RotateCcw,
+  Timer,
+  Volume2,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { speak, useVoiceCommands, voiceSupported } from "@/lib/voice";
 import type { Recipe } from "@/lib/recipes";
 
 /** Finds a cooking time in a step, e.g. "cook for 10-15 minutes" → 15 min. Returns seconds. */
@@ -40,9 +52,12 @@ function beep() {
   }
 }
 
-function StepTimer({ seconds }: { seconds: number }) {
+function StepTimer({ seconds, signal }: { seconds: number; signal: { n: number; run: boolean } }) {
   const [left, setLeft] = useState(seconds);
   const [running, setRunning] = useState(false);
+  useEffect(() => {
+    if (signal.n > 0) setRunning(signal.run);
+  }, [signal]);
   useEffect(() => {
     setLeft(seconds);
     setRunning(false);
@@ -108,6 +123,29 @@ export function CookMode({ recipe, onClose }: { recipe: Recipe; onClose: () => v
   const touch = useRef<number | null>(null);
   const step = steps[i];
   const secs = step ? stepTimer(step.t) : null;
+  const [voiceOn, setVoiceOn] = useState(false);
+  const [timerSignal, setTimerSignal] = useState({ n: 0, run: false });
+  const [heard, setHeard] = useState<string | null>(null);
+  const canVoice = typeof window !== "undefined" && voiceSupported();
+
+  const voice = useVoiceCommands(voiceOn, (c) => {
+    setHeard(c.replace("-", " "));
+    window.setTimeout(() => setHeard(null), 1500);
+    if (c === "next") setI((x) => Math.min(x + 1, steps.length - 1));
+    if (c === "back") setI((x) => Math.max(x - 1, 0));
+    if (c === "repeat" && step) speak(step.t);
+    if (c === "start-timer") setTimerSignal((s) => ({ n: s.n + 1, run: true }));
+    if (c === "stop-timer") setTimerSignal((s) => ({ n: s.n + 1, run: false }));
+    if (c === "close") onClose();
+  });
+
+  // A voice "start timer" only applies to the step it was said on.
+  useEffect(() => setTimerSignal({ n: 0, run: false }), [i]);
+
+  // In hands-free mode, read each step aloud as it comes up.
+  useEffect(() => {
+    if (voiceOn && step) speak(step.t);
+  }, [voiceOn, i]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let lock: { release: () => Promise<void> } | null = null;
@@ -149,7 +187,26 @@ export function CookMode({ recipe, onClose }: { recipe: Recipe; onClose: () => v
       }}
     >
       <div className="flex items-center justify-between gap-4 px-5 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
-        <p className="truncate font-display text-lg">{recipe.title}</p>
+        <p className="min-w-0 flex-1 truncate font-display text-lg">{recipe.title}</p>
+        {step && (
+          <button
+            onClick={() => speak(step.t)}
+            aria-label="Read step aloud"
+            className="rounded-full bg-ink-foreground/10 p-2.5"
+          >
+            <Volume2 className="h-5 w-5" />
+          </button>
+        )}
+        {canVoice && (
+          <button
+            onClick={() => setVoiceOn((v) => !v)}
+            aria-pressed={voiceOn}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 text-sm font-medium transition ${voiceOn ? "bg-gold text-accent-foreground" : "bg-ink-foreground/10"}`}
+          >
+            {voiceOn ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
+            {voiceOn ? (voice.listening ? "Listening" : "Starting…") : "Hands-free"}
+          </button>
+        )}
         <button
           onClick={onClose}
           aria-label="Exit cook mode"
@@ -176,7 +233,15 @@ export function CookMode({ recipe, onClose }: { recipe: Recipe; onClose: () => v
           >
             {step.t}
           </p>
-          {secs && <StepTimer seconds={secs} />}
+          {secs && <StepTimer key={i} seconds={secs} signal={timerSignal} />}
+          {voiceOn && (
+            <p className="mt-8 text-sm text-ink-foreground/60">
+              {voice.error ??
+                (heard
+                  ? `Heard: “${heard}”`
+                  : "Say “next”, “back”, “repeat”, “start timer” or “stop timer”.")}
+            </p>
+          )}
         </div>
       </div>
 

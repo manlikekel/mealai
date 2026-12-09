@@ -38,13 +38,33 @@ export const mealLabel: Record<MealTime, string> = {
   snack: "Late-night bite",
 };
 
-/** Deterministic daily pick so the menu changes each day but not on every visit. */
-export function dailyPick(meal: MealTime, date: Date, list: Recipe[] = recipes): Recipe | undefined {
+/** Mixes numbers into a well-spread 32-bit hash (so nearby seeds give unrelated picks). */
+export function mix(...parts: number[]): number {
+  let h = 2166136261;
+  for (const p of parts) {
+    h ^= p | 0;
+    h = Math.imul(h, 16777619);
+    h ^= h >>> 13;
+    h = Math.imul(h, 0x5bd1e995);
+    h ^= h >>> 15;
+  }
+  return h >>> 0;
+}
+
+/**
+ * Daily pick for a meal. Stable for the whole day, different on each device (seed),
+ * and changes again when the cook taps shuffle (the seed changes).
+ */
+export function dailyPick(
+  meal: MealTime,
+  date: Date,
+  list: Recipe[] = recipes,
+  seed = 0,
+): Recipe | undefined {
   const pool = list.filter((r) => r.mealTimes.includes(meal) && !r.category.startsWith("Kids"));
   if (pool.length === 0) return undefined;
-  const day = Math.floor(date.getTime() / 86400000);
-  const salt = meal.length * 7 + meal.charCodeAt(0);
-  return pool[(day * 31 + salt) % pool.length];
+  const day = Math.floor((date.getTime() - date.getTimezoneOffset() * 60000) / 86400000);
+  return pool[mix(day, seed, meal.charCodeAt(0), meal.length) % pool.length];
 }
 
 const norm = (s: string) => s.toLowerCase().trim().replace(/s$/, "");
@@ -52,7 +72,11 @@ const norm = (s: string) => s.toLowerCase().trim().replace(/s$/, "");
 export type Suggestion = { recipe: Recipe; have: string[]; missing: string[]; score: number };
 
 /** Rank recipes by how many of their key ingredients the user has, favouring the current meal time. */
-export function suggestFromPantry(pantry: string[], meal: MealTime, list: Recipe[] = recipes): Suggestion[] {
+export function suggestFromPantry(
+  pantry: string[],
+  meal: MealTime,
+  list: Recipe[] = recipes,
+): Suggestion[] {
   const items = pantry.map(norm).filter(Boolean);
   if (items.length === 0) return [];
   const has = (k: string) => {

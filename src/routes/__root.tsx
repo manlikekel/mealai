@@ -90,14 +90,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "Ọbẹ" },
       { name: "application-name", content: "Ọbẹ" },
-      { title: "Ọbẹ — Premium Nigerian Cookbook" },
+      { title: "Ọbẹ — Free Nigerian Cookbook" },
       {
         name: "description",
         content:
           "Authentic Nigerian recipes with daily breakfast, lunch and dinner ideas and meals from what you have at home.",
       },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Ọbẹ — Premium Nigerian Cookbook" },
+      { property: "og:title", content: "Ọbẹ — Free Nigerian Cookbook" },
       {
         property: "og:description",
         content: "Authentic Nigerian recipes with daily meal ideas and pantry-based suggestions.",

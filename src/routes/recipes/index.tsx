@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import { useMemo } from "react";
+import { DietChips } from "@/components/DietChips";
 import { RecipeCard } from "@/components/RecipeCard";
+import { applyDiets, useDiet } from "@/lib/diet";
 import { categories, mealLabel, recipes, type MealTime } from "@/lib/recipes";
 
 type RecipeSearch = {
@@ -43,9 +45,10 @@ function RecipesPage() {
   const { q, category, meal } = Route.useSearch();
   const navigate = Route.useNavigate();
 
+  const { diet } = useDiet();
   const list = useMemo(() => {
     const term = (q ?? "").toLowerCase().trim();
-    return recipes.filter(
+    return applyDiets(recipes, diet).filter(
       (r) =>
         (!category || r.category === category) &&
         (!meal || r.mealTimes.includes(meal)) &&
@@ -54,7 +57,7 @@ function RecipesPage() {
           r.category.toLowerCase().includes(term) ||
           r.keyIngredients.some((k) => k.includes(term))),
     );
-  }, [q, category, meal]);
+  }, [q, category, meal, diet]);
 
   const set = (patch: Partial<RecipeSearch>) =>
     navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
@@ -67,6 +70,7 @@ function RecipesPage() {
       </p>
 
       <div className="mt-8 flex flex-col gap-4">
+        <DietChips />
         <label className="relative block">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
           <input

@@ -1,11 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { applyDiets } from "@/lib/diet";
 import { recipes } from "@/lib/recipes";
 
 const input = z.object({
   pantry: z.array(z.string().max(60)).min(1).max(60),
   meal: z.enum(["breakfast", "lunch", "dinner", "snack"]),
   note: z.string().max(300).optional(),
+  diet: z.array(z.string().max(30)).max(10).optional(),
 });
 
 export type ChefPick = { slug: string; title: string; reason: string; swaps: string[] };
@@ -20,7 +22,8 @@ export const askChef = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<ChefResult> => {
     const { generateChatCompletion } = await import("@lovable.dev/ai-gateway");
 
-    const catalogue = recipes
+    const pool = applyDiets(recipes, data.diet ?? []);
+    const catalogue = (pool.length ? pool : recipes)
       .map(
         (r) =>
           `${r.slug} | ${r.title} | ${r.mealTimes.join("/")} | ${r.prepMinutes + r.cookMinutes}min | ${r.keyIngredients.join(", ")}`,
@@ -79,3 +82,58 @@ function extractText(res: unknown): string {
     return content.map((c) => (typeof c === "string" ? c : (c?.text ?? ""))).join("");
   throw new Error("Empty reply from the chef.");
 }
+
+const scanInput = z.object({
+  // A JPEG data URL, already shrunk on the phone (about 1024px), so a few hundred KB.
+  image: z
+    .string()
+    .max(4_000_000)
+    .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/),
+});
+
+/**
+ * "Snap your fridge": looks at a photo of a fridge, shelf or market bag and lists the
+ * cooking ingredients it can see. Runs on the server through Lovable's AI gateway.
+ */
+export const scanIngredients = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => scanInput.parse(data))
+  .handler(async ({ data }): Promise<{ ingredients: string[] }> => {
+    const { generateChatCompletion } = await import("@lovable.dev/ai-gateway");
+
+    const vocabulary = Array.from(new Set(recipes.flatMap((r) => r.keyIngredients))).join(", ");
+    const prompt =
+      "List the food ingredients you can clearly see in this photo of a kitchen, fridge, shelf or market bag. " +
+      "Use simple lowercase names a Nigerian home cook would use (e.g. 'tomatoes', 'scotch bonnet pepper', 'palm oil', 'plantain'). " +
+      `Where it fits, prefer these names: ${vocabulary}. ` +
+      "Skip anything you are unsure of, non-food items and brand names. " +
+      'Reply with JSON only: {"ingredients": string[]}. If you see no food, reply {"ingredients": []}.';
+
+    const res = await generateChatCompletion({
+      model: "google/gemini-3.8-flash",
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: prompt },
+            { type: "image_url", image_url: { url: data.image } },
+          ],
+        },
+      ],
+    } as never);
+
+    const text = extractText(res);
+    const start = text.indexOf("{");
+    const json = JSON.parse(
+      start >= 0 ? text.slice(start, text.lastIndexOf("}") + 1) : '{"ingredients":[]}',
+    ) as {
+      ingredients?: unknown[];
+    };
+    const ingredients = Array.from(
+      new Set(
+        (json.ingredients ?? [])
+          .map((x) => String(x).toLowerCase().trim())
+          .filter((x) => x && x.length <= 40),
+      ),
+    ).slice(0, 40);
+    return { ingredients };
+  });

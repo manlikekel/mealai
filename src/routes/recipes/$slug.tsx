@@ -1,19 +1,24 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  CalendarPlus,
   Check,
   ChefHat,
   Clock,
   Flame,
   Heart,
   Lightbulb,
+  Minus,
+  Plus,
   Share2,
   ShoppingBasket,
   Users,
 } from "lucide-react";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
+import { AddToPlan } from "@/components/AddToPlan";
 import { CookMode } from "@/components/CookMode";
+import { baseServings, scaleLine } from "@/lib/diet";
 import { RecipeCard } from "@/components/RecipeCard";
 import { useFavorites, useShoppingList } from "@/lib/store";
 import { usePantry } from "@/lib/pantry";
@@ -46,6 +51,15 @@ function RecipePage() {
   const [done, setDone] = useState<Set<number>>(new Set());
   const [got, setGot] = useState<Set<number>>(new Set());
   const [cooking, setCooking] = useState(false);
+  const [planning, setPlanning] = useState(false);
+  const base = baseServings(recipe.servings);
+  const [serves, setServes] = useState(base);
+  const factor = serves / base;
+  const unit =
+    recipe.servings
+      .replace(/^[\d\s–-]+/, "")
+      .replace(/\(.*\)/, "")
+      .trim() || "people";
   const closeCook = useCallback(() => setCooking(false), []);
   const fav = useFavorites();
   const shopping = useShoppingList();
@@ -61,7 +75,7 @@ function RecipePage() {
           missing.some((k) => line.toLowerCase().includes(norm(k))),
         )
       : recipe.ingredients;
-    const list = lines.length ? lines : recipe.ingredients;
+    const list = (lines.length ? lines : recipe.ingredients).map((l) => scaleLine(l, factor));
     shopping.addMany(recipe.slug, list);
     toast.success(
       `${list.length} item${list.length === 1 ? "" : "s"} added to your shopping list`,
@@ -101,6 +115,7 @@ function RecipePage() {
   return (
     <main>
       {cooking && <CookMode recipe={recipe} onClose={closeCook} />}
+      {planning && <AddToPlan recipe={recipe} onClose={() => setPlanning(false)} />}
       <section className="bg-ink text-ink-foreground">
         <div className="mx-auto grid max-w-6xl gap-6 px-5 pb-10 pt-0 sm:pt-8 md:grid-cols-2 md:items-center md:gap-10 md:py-14">
           <div>
@@ -164,6 +179,12 @@ function RecipePage() {
                 <ShoppingBasket className="h-4 w-4" /> Shopping list
               </button>
               <button
+                onClick={() => setPlanning(true)}
+                className="inline-flex items-center gap-2 rounded-full border border-ink-foreground/25 px-4 py-3 text-sm font-medium transition hover:bg-ink-foreground/10"
+              >
+                <CalendarPlus className="h-4 w-4" /> Plan
+              </button>
+              <button
                 onClick={share}
                 aria-label="Share recipe"
                 className="inline-flex items-center gap-2 rounded-full border border-ink-foreground/25 px-4 py-3 text-sm font-medium transition hover:bg-ink-foreground/10"
@@ -191,7 +212,37 @@ function RecipePage() {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-12 lg:grid-cols-[360px_1fr]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-3xl border border-border bg-card p-6 shadow-soft">
-            <h2 className="font-display text-2xl">Ingredients</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display text-2xl">Ingredients</h2>
+              <div className="flex items-center gap-1 rounded-full bg-secondary p-1">
+                <button
+                  aria-label="Fewer servings"
+                  onClick={() => setServes((n) => Math.max(1, n - 1))}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-card shadow-sm disabled:opacity-40"
+                  disabled={serves <= 1}
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="min-w-16 text-center text-sm font-medium tabular-nums">
+                  {serves} {serves === 1 && unit === "people" ? "person" : unit}
+                </span>
+                <button
+                  aria-label="More servings"
+                  onClick={() => setServes((n) => Math.min(50, n + 1))}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-card shadow-sm"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            {serves !== base && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Scaled from {base}. Spices and salt — adjust to taste.{" "}
+                <button onClick={() => setServes(base)} className="underline">
+                  Reset
+                </button>
+              </p>
+            )}
             {pantry.ready && pantry.items.length > 0 && (
               <p
                 className={`mt-2 rounded-xl px-3 py-2 text-sm ${missing.length ? "bg-secondary" : "bg-primary/10 text-primary"}`}
@@ -214,7 +265,7 @@ function RecipePage() {
                       {got.has(i) && <Check className="h-3.5 w-3.5" />}
                     </span>
                     <span className={got.has(i) ? "text-muted-foreground line-through" : ""}>
-                      {ing}
+                      {scaleLine(ing, factor)}
                     </span>
                   </button>
                 </li>

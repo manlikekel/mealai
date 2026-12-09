@@ -2,11 +2,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Copy, Heart, ShoppingBasket, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { DataBackup } from "@/components/DataBackup";
 import { RecipeCard } from "@/components/RecipeCard";
 import { getRecipe, type Recipe } from "@/lib/recipes";
 import { useFavorites, useShoppingList } from "@/lib/store";
 
 export const Route = createFileRoute("/saved")({
+  validateSearch: (s: Record<string, unknown>): { tab?: "shopping" | undefined } => ({
+    tab: s["tab"] === "shopping" ? "shopping" : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Saved — Ọbẹ" },
@@ -19,7 +23,8 @@ export const Route = createFileRoute("/saved")({
 function SavedPage() {
   const fav = useFavorites();
   const shop = useShoppingList();
-  const [tab, setTab] = useState<"recipes" | "shopping">("recipes");
+  const search = Route.useSearch();
+  const [tab, setTab] = useState<"recipes" | "shopping">(search.tab ?? "recipes");
   const saved = fav.favorites.map(getRecipe).filter((r): r is Recipe => !!r);
   const open = shop.lines.filter((l) => !shop.done(l.key)).length;
 
@@ -155,6 +160,7 @@ function SavedPage() {
           cta={{ to: "/pantry", label: "Check my kitchen" }}
         />
       )}
+      <DataBackup />
     </main>
   );
 }
