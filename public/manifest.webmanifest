@@ -1,0 +1,23 @@
+{
+  "name": "Ọbẹ — Nigerian Cookbook",
+  "short_name": "Ọbẹ",
+  "description": "Authentic Nigerian recipes, a daily breakfast, lunch and dinner menu, and meal ideas from what's in your kitchen.",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#f8f3ea",
+  "theme_color": "#0c1e16",
+  "categories": ["food", "lifestyle"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Cook from my kitchen", "short_name": "My kitchen", "url": "/pantry?source=pwa", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Saved recipes", "short_name": "Saved", "url": "/saved?source=pwa", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

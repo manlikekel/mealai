@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ChefHat, Coffee, Moon, Sun, Sunset } from "lucide-react";
+import { InstallButton } from "@/components/InstallButton";
 import { RecipeCard } from "@/components/RecipeCard";
 import { greeting, useMealTime, usePantry } from "@/lib/pantry";
 import {
@@ -40,16 +41,25 @@ function Today() {
   const menu = day.map((m) => ({ meal: m, recipe: dailyPick(m, date) }));
   const fromKitchen = pantry.items.length ? suggestFromPantry(pantry.items, meal).slice(0, 3) : [];
   const Icon = mealIcon[meal];
+  const quick = recipes
+    .filter(
+      (r) =>
+        r.prepMinutes + r.cookMinutes <= 45 &&
+        r.image &&
+        !r.category.startsWith("Kids") &&
+        r.mealTimes.includes(meal),
+    )
+    .slice(0, 8);
 
   return (
     <main>
       <section className="bg-ink text-ink-foreground">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-12 md:grid-cols-[1.2fr_1fr] md:items-end md:pt-20">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-12 pt-8 md:pb-16 md:grid-cols-[1.2fr_1fr] md:items-end md:pt-20">
           <div>
             <p className="flex items-center gap-2 text-sm font-medium uppercase tracking-[0.2em] text-gold">
               <Icon className="h-4 w-4" /> {now ? `${mealLabel[meal]} time` : "Today's menu"}
             </p>
-            <h1 className="mt-4 font-display text-5xl leading-[1.05] md:text-6xl">
+            <h1 className="mt-4 font-display text-[2.6rem] leading-[1.05] sm:text-5xl md:text-6xl">
               {greeting(now)}.<br />
               <span className="text-gold">What are we cooking?</span>
             </h1>
@@ -161,6 +171,31 @@ function Today() {
             </div>
           )}
         </div>
+      </section>
+
+      <section className="pt-16">
+        <div className="mx-auto flex max-w-6xl items-end justify-between gap-4 px-5">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+              Short on time
+            </p>
+            <h2 className="mt-1 font-display text-3xl">Ready in 45 minutes or less</h2>
+          </div>
+          <Link to="/recipes" className="shrink-0 text-sm font-semibold text-primary">
+            See all →
+          </Link>
+        </div>
+        <div className="no-scrollbar mt-2 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] pb-10 pt-4">
+          {quick.map((r) => (
+            <div key={r.slug} className="w-[72%] shrink-0 snap-start sm:w-[40%] lg:w-[23%]">
+              <RecipeCard recipe={r} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5">
+        <InstallButton variant="card" />
       </section>
 
       <section className="mx-auto max-w-6xl px-5 pt-16">

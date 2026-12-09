@@ -12,7 +12,9 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { SiteHeader } from "../components/SiteHeader";
+import { BottomNav, SiteHeader } from "../components/SiteHeader";
+import { Toaster } from "../components/ui/sonner";
+import { registerServiceWorker } from "../lib/pwa";
 
 function NotFoundComponent() {
   return (
@@ -81,7 +83,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#0c1e16" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "Ọbẹ" },
+      { name: "application-name", content: "Ọbẹ" },
       { title: "Ọbẹ — Premium Nigerian Cookbook" },
       {
         name: "description",
@@ -110,6 +118,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
@@ -134,15 +145,22 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    registerServiceWorker();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <SiteHeader />
-      <Outlet />
-      <footer className="mt-24 border-t border-border py-10 text-center text-sm text-muted-foreground">
-        Recipes from the <em>All Nigerian Recipes Cookbook</em> by Flo Madubike.
-      </footer>
+      <div className="min-h-[70vh] pb-28 md:pb-0">
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+        <footer className="mt-24 border-t border-border py-10 text-center text-sm text-muted-foreground">
+          Recipes from the <em>All Nigerian Recipes Cookbook</em> by Flo Madubike.
+        </footer>
+      </div>
+      <BottomNav />
+      <Toaster position="top-center" />
     </QueryClientProvider>
   );
 }

@@ -1,7 +1,21 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, Check, Clock, Flame, Lightbulb, Users } from "lucide-react";
-import { useState } from "react";
+import {
+  ArrowLeft,
+  Check,
+  ChefHat,
+  Clock,
+  Flame,
+  Heart,
+  Lightbulb,
+  Share2,
+  ShoppingBasket,
+  Users,
+} from "lucide-react";
+import { useCallback, useState } from "react";
+import { toast } from "sonner";
+import { CookMode } from "@/components/CookMode";
 import { RecipeCard } from "@/components/RecipeCard";
+import { useFavorites, useShoppingList } from "@/lib/store";
 import { usePantry } from "@/lib/pantry";
 import { getRecipe, recipes } from "@/lib/recipes";
 
@@ -31,10 +45,49 @@ function RecipePage() {
   const pantry = usePantry();
   const [done, setDone] = useState<Set<number>>(new Set());
   const [got, setGot] = useState<Set<number>>(new Set());
+  const [cooking, setCooking] = useState(false);
+  const closeCook = useCallback(() => setCooking(false), []);
+  const fav = useFavorites();
+  const shopping = useShoppingList();
+  const saved = fav.isFavorite(recipe.slug);
 
   const inKitchen = (k: string) =>
     pantry.items.some((p) => norm(k).includes(norm(p)) || norm(p).includes(norm(k)));
   const missing = recipe.keyIngredients.filter((k) => !inKitchen(k));
+  const toBuy = () => {
+    const hasPantry = pantry.items.length > 0;
+    const lines = hasPantry
+      ? recipe.ingredients.filter((line) =>
+          missing.some((k) => line.toLowerCase().includes(norm(k))),
+        )
+      : recipe.ingredients;
+    const list = lines.length ? lines : recipe.ingredients;
+    shopping.addMany(recipe.slug, list);
+    toast.success(
+      `${list.length} item${list.length === 1 ? "" : "s"} added to your shopping list`,
+      {
+        description: hasPantry
+          ? "Only what's missing from your kitchen."
+          : "Add your ingredients in My kitchen to only add what's missing.",
+      },
+    );
+  };
+  const share = async () => {
+    const data = {
+      title: recipe.title,
+      text: `${recipe.title} — on Ọbẹ`,
+      url: window.location.href,
+    };
+    try {
+      if (navigator.share) await navigator.share(data);
+      else {
+        await navigator.clipboard.writeText(data.url);
+        toast.success("Link copied");
+      }
+    } catch {
+      /* share cancelled */
+    }
+  };
   const related = recipes
     .filter((r) => r.category === recipe.category && r.slug !== recipe.slug)
     .slice(0, 3);
@@ -47,8 +100,9 @@ function RecipePage() {
 
   return (
     <main>
+      {cooking && <CookMode recipe={recipe} onClose={closeCook} />}
       <section className="bg-ink text-ink-foreground">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-10 md:grid-cols-2 md:items-center md:py-14">
+        <div className="mx-auto grid max-w-6xl gap-6 px-5 pb-10 pt-0 sm:pt-8 md:grid-cols-2 md:items-center md:gap-10 md:py-14">
           <div>
             <Link
               to="/recipes"
@@ -85,8 +139,40 @@ function RecipePage() {
                 </span>
               ))}
             </div>
+            <div className="mt-8 flex flex-wrap gap-2">
+              <button
+                onClick={() => setCooking(true)}
+                className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 font-semibold text-accent-foreground transition hover:opacity-90"
+              >
+                <ChefHat className="h-5 w-5" /> Start cooking
+              </button>
+              <button
+                onClick={() => {
+                  fav.toggle(recipe.slug);
+                  toast(saved ? "Removed from saved" : "Saved to your recipes");
+                }}
+                aria-pressed={saved}
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-medium transition ${saved ? "border-gold bg-gold/15 text-gold" : "border-ink-foreground/25 hover:bg-ink-foreground/10"}`}
+              >
+                <Heart className={`h-4 w-4 ${saved ? "fill-current" : ""}`} />{" "}
+                {saved ? "Saved" : "Save"}
+              </button>
+              <button
+                onClick={toBuy}
+                className="inline-flex items-center gap-2 rounded-full border border-ink-foreground/25 px-4 py-3 text-sm font-medium transition hover:bg-ink-foreground/10"
+              >
+                <ShoppingBasket className="h-4 w-4" /> Shopping list
+              </button>
+              <button
+                onClick={share}
+                aria-label="Share recipe"
+                className="inline-flex items-center gap-2 rounded-full border border-ink-foreground/25 px-4 py-3 text-sm font-medium transition hover:bg-ink-foreground/10"
+              >
+                <Share2 className="h-4 w-4" />
+              </button>
+            </div>
           </div>
-          <div className="overflow-hidden rounded-3xl bg-ink-foreground/5">
+          <div className="order-first -mx-5 overflow-hidden bg-ink-foreground/5 sm:mx-0 sm:rounded-3xl md:order-none">
             {recipe.image ? (
               <img
                 src={recipe.image}
@@ -196,6 +282,12 @@ function RecipePage() {
             </section>
           )}
 
+          <button
+            onClick={() => setCooking(true)}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-semibold text-primary-foreground sm:w-auto"
+          >
+            <ChefHat className="h-5 w-5" /> Cook step by step, hands-free
+          </button>
           <p className="text-sm text-muted-foreground">From the cookbook, page {recipe.page}.</p>
         </div>
       </div>
