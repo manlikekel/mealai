@@ -83,10 +83,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Ọbẹ — Premium Nigerian Cookbook" },
-      { name: "description", content: "Authentic Nigerian recipes with daily breakfast, lunch and dinner ideas and meals from what you have at home." },
+      {
+        name: "description",
+        content:
+          "Authentic Nigerian recipes with daily breakfast, lunch and dinner ideas and meals from what you have at home.",
+      },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "Ọbẹ — Premium Nigerian Cookbook" },
-      { property: "og:description", content: "Authentic Nigerian recipes with daily meal ideas and pantry-based suggestions." },
+      {
+        property: "og:description",
+        content: "Authentic Nigerian recipes with daily meal ideas and pantry-based suggestions.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
