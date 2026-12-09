@@ -114,7 +114,15 @@ function StepTimer({ seconds, signal }: { seconds: number; signal: { n: number; 
 }
 
 /** Full-screen, one-step-at-a-time cooking view. Keeps the screen awake while open. */
-export function CookMode({ recipe, onClose }: { recipe: Recipe; onClose: () => void }) {
+export function CookMode({
+  recipe,
+  onClose,
+  onFinish,
+}: {
+  recipe: Recipe;
+  onClose: () => void;
+  onFinish?: () => void;
+}) {
   const steps = [
     ...recipe.beforeYouCook.map((t) => ({ t, prep: true })),
     ...recipe.directions.map((t) => ({ t, prep: false })),
@@ -262,7 +270,7 @@ export function CookMode({ recipe, onClose }: { recipe: Recipe; onClose: () => v
           </button>
         ) : (
           <button
-            onClick={onClose}
+            onClick={onFinish ?? onClose}
             className="flex h-14 flex-1 items-center justify-center rounded-full bg-gold font-semibold text-accent-foreground"
           >
             Done — enjoy your meal 🍲

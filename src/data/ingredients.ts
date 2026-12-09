@@ -1,0 +1,382 @@
+/**
+ * Ingredient guide: what common Nigerian ingredients are, and what to use abroad.
+ * Written for this app (general cooking knowledge), not taken from the cookbook.
+ * `match` lists words that, when found in a recipe's ingredients, link to the entry.
+ */
+export type GuideEntry = {
+  id: string;
+  name: string;
+  aka: string[];
+  kind:
+    | "Leaves"
+    | "Seeds & thickeners"
+    | "Seasoning"
+    | "Fish & meat"
+    | "Staples"
+    | "Oils"
+    | "Drinks & snacks";
+  what: string;
+  uses: string;
+  abroad: string;
+  match: string[];
+};
+
+export const guide: GuideEntry[] = [
+  {
+    id: "ugu",
+    name: "Ugu",
+    aka: ["Fluted pumpkin leaves"],
+    kind: "Leaves",
+    what: "Dark green leaves of the fluted pumpkin vine. Mild, slightly sweet and very nutritious.",
+    uses: "Edikang Ikong, Egusi soup, Efo riro, Yam & vegetable.",
+    abroad: "Baby spinach or a mix of spinach and kale. Frozen ugu is sold in African shops.",
+    match: ["ugu", "pumpkin leaves", "fluted pumpkin"],
+  },
+  {
+    id: "bitterleaf",
+    name: "Bitterleaf",
+    aka: ["Onugbu", "Ewuro", "Shiwaka"],
+    kind: "Leaves",
+    what: "A leaf that is washed and squeezed hard to remove most of its bitterness before cooking.",
+    uses: "Ofe Onugbu (Bitterleaf soup), Egusi soup.",
+    abroad:
+      "Dried or frozen washed bitterleaf from African shops. In a pinch, kale or rocket with a little dandelion green.",
+    match: ["bitterleaf", "bitter leaf", "onugbu"],
+  },
+  {
+    id: "ora",
+    name: "Ora (Oha) leaves",
+    aka: ["Oha"],
+    kind: "Leaves",
+    what: "Tender, slightly tangy leaves torn by hand (not cut) for Oha soup.",
+    uses: "Ora/Oha soup.",
+    abroad: "Frozen or dried oha. Spinach works but the soup will taste different.",
+    match: ["ora", "oha"],
+  },
+  {
+    id: "afang",
+    name: "Afang (Okazi)",
+    aka: ["Okazi", "Ukazi", "Eru"],
+    kind: "Leaves",
+    what: "Tough, chewy forest leaves, sliced very thin or ground before cooking.",
+    uses: "Afang soup, Okazi soup.",
+    abroad: "Dried shredded afang/okazi from African shops — soak briefly before use.",
+    match: ["afang", "okazi", "ukazi"],
+  },
+  {
+    id: "waterleaf",
+    name: "Waterleaf",
+    aka: ["Gbure", "Mmong mmong ikong"],
+    kind: "Leaves",
+    what: "Soft, juicy leaves that release water and soften soups.",
+    uses: "Afang soup, Edikang Ikong.",
+    abroad: "Lamb's lettuce, purslane or young spinach.",
+    match: ["waterleaf", "water leaf", "water leaves"],
+  },
+  {
+    id: "scent-leaf",
+    name: "Scent leaf",
+    aka: ["Efirin", "Nchanwu", "Daidoya"],
+    kind: "Leaves",
+    what: "African basil with a strong clove-like aroma.",
+    uses: "Pepper soups, Ofada stew, Nsala soup.",
+    abroad: "Thai basil or regular basil with a pinch of mint.",
+    match: ["scent leaf", "scent leaves", "nchanwu", "efirin"],
+  },
+  {
+    id: "uziza",
+    name: "Uziza",
+    aka: ["Ashanti pepper", "Uziza seeds"],
+    kind: "Leaves",
+    what: "Peppery leaves and seeds from a West African pepper vine.",
+    uses: "Nsala soup, Banga soup, Pepper soup.",
+    abroad: "Leaves: rocket (arugula). Seeds: black peppercorns with a little cubeb pepper.",
+    match: ["uziza"],
+  },
+  {
+    id: "utazi",
+    name: "Utazi",
+    aka: ["Arokeke"],
+    kind: "Leaves",
+    what: "Bitter-sweet leaves used in small amounts.",
+    uses: "Nkwobi, Isi Ewu, Nsala soup.",
+    abroad: "Dried utazi from African shops, or a little sage.",
+    match: ["utazi"],
+  },
+  {
+    id: "egusi",
+    name: "Egusi",
+    aka: ["Melon seeds", "Agushi"],
+    kind: "Seeds & thickeners",
+    what: "Ground seeds of a wild melon. They thicken soups and add a nutty richness.",
+    uses: "Egusi soup.",
+    abroad:
+      "Ground egusi from African shops. Ground pumpkin seeds (pepitas) are the closest substitute.",
+    match: ["egusi", "melon"],
+  },
+  {
+    id: "ogbono",
+    name: "Ogbono",
+    aka: ["Wild mango seed", "Apon", "Ugiri"],
+    kind: "Seeds & thickeners",
+    what: "Ground kernels of the African wild mango. Gives soup its famous 'draw' (stretchy texture).",
+    uses: "Ogbono soup, Ogbono & Okra soup.",
+    abroad:
+      "Ground ogbono from African shops. There's no true substitute — okra gives a similar draw.",
+    match: ["ogbono"],
+  },
+  {
+    id: "achi",
+    name: "Achi / Ofor / Cocoyam",
+    aka: ["Soup thickeners"],
+    kind: "Seeds & thickeners",
+    what: "Traditional thickeners for Igbo soups: ground seeds (achi, ofor) or cooked cocoyam paste.",
+    uses: "Ofe Onugbu, Oha soup, Nsala soup.",
+    abroad: "Cocoyam flour, or cooked mashed taro or potato.",
+    match: ["achi", "ofor", "cocoyam", "ede"],
+  },
+  {
+    id: "ukpaka",
+    name: "Ukpaka (Ugba)",
+    aka: ["Ugba", "Fermented oil bean"],
+    kind: "Seeds & thickeners",
+    what: "Thin slices of fermented African oil bean seed. Savoury, pungent and chewy.",
+    uses: "African salad (Abacha), Yam & vegetable, Nkwobi.",
+    abroad: "Frozen ukpaka from African shops. Leave it out if you can't find it.",
+    match: ["ukpaka", "ugba", "oil bean"],
+  },
+  {
+    id: "abacha",
+    name: "Abacha",
+    aka: ["African salad", "Dried cassava shreds"],
+    kind: "Staples",
+    what: "Dried shredded cassava, soaked until soft and tossed with palm oil sauce.",
+    uses: "African salad.",
+    abroad: "Packaged abacha from African shops.",
+    match: ["abacha"],
+  },
+  {
+    id: "iru",
+    name: "Iru",
+    aka: ["Locust beans", "Dawadawa", "Ogiri okpei"],
+    kind: "Seasoning",
+    what: "Fermented locust bean seeds with a strong, savoury umami smell.",
+    uses: "Efo riro, Ofada stew, Gbegiri.",
+    abroad:
+      "Dried or frozen iru from African shops. Closest flavour: a little miso or fermented black beans.",
+    match: ["iru", "locust bean", "dawadawa"],
+  },
+  {
+    id: "ogiri",
+    name: "Ogiri",
+    aka: ["Fermented castor or melon seed paste"],
+    kind: "Seasoning",
+    what: "Fermented seed paste with a powerful smell, used in small amounts.",
+    uses: "Ofe Onugbu, Oha soup.",
+    abroad: "African shops, or a small amount of miso.",
+    match: ["ogiri"],
+  },
+  {
+    id: "crayfish",
+    name: "Crayfish",
+    aka: ["Ground crayfish", "Dried shrimp"],
+    kind: "Seasoning",
+    what: "Small dried, smoked shrimp, ground to a powder. Adds a deep, smoky seafood taste.",
+    uses: "Most soups and stews, Moi moi, Beans porridge.",
+    abroad: "Dried shrimp (Asian shops), ground. Leave out for no-seafood diets.",
+    match: ["crayfish"],
+  },
+  {
+    id: "stock-cubes",
+    name: "Stock cubes",
+    aka: ["Seasoning cubes"],
+    kind: "Seasoning",
+    what: "Concentrated bouillon used in almost every savoury dish.",
+    uses: "Rice dishes, stews, soups.",
+    abroad: "Any chicken or beef stock cube or powder.",
+    match: ["stock cube", "stock cubes", "seasoning cube"],
+  },
+  {
+    id: "scotch-bonnet",
+    name: "Scotch bonnet pepper",
+    aka: ["Ata rodo", "Habanero"],
+    kind: "Seasoning",
+    what: "Small, very hot, fruity pepper — the heat in most Nigerian food.",
+    uses: "Stews, soups, Pepper sauce, Suya.",
+    abroad: "Habanero. For less heat, remove the seeds or use half.",
+    match: ["habanero", "scotch bonnet", "ata rodo"],
+  },
+  {
+    id: "tatashe",
+    name: "Tatashe",
+    aka: ["Red bell pepper", "Shombo"],
+    kind: "Seasoning",
+    what: "Large red peppers that add colour and sweetness to stews without much heat.",
+    uses: "Tomato stew, Ofada stew, Jollof rice.",
+    abroad: "Red bell peppers (Ramiro peppers are even closer).",
+    match: ["tatashe", "bell pepper"],
+  },
+  {
+    id: "suya-spice",
+    name: "Suya spice (Yaji)",
+    aka: ["Yaji"],
+    kind: "Seasoning",
+    what: "Ground roasted peanuts (kuli kuli) mixed with chilli, ginger and other spices.",
+    uses: "Suya, Beef skewers, Noodlesuya.",
+    abroad:
+      "Ready-made suya spice, or blend peanut powder with cayenne, ginger, garlic and onion powder.",
+    match: ["suya spice", "yaji", "kuli kuli", "kuli-kuli"],
+  },
+  {
+    id: "uda",
+    name: "Uda & Ehuru",
+    aka: ["Grains of Selim", "Calabash nutmeg"],
+    kind: "Seasoning",
+    what: "Aromatic seed pods and nutmeg-like seeds used in pepper soups.",
+    uses: "Pepper soups, Banga soup.",
+    abroad: "Ready-made pepper soup spice, or a pinch of nutmeg with black pepper.",
+    match: ["uda", "ehuru", "calabash nutmeg", "pepper soup spice"],
+  },
+  {
+    id: "stockfish",
+    name: "Stockfish",
+    aka: ["Okporoko", "Panla"],
+    kind: "Fish & meat",
+    what: "Air-dried cod, rock-hard until soaked and cooked. Adds a deep savoury taste.",
+    uses: "Egusi, Efo riro, Edikang Ikong, Ofe Onugbu.",
+    abroad: "Stockfish from African shops (also sold as Norwegian dried cod). Soak overnight.",
+    match: ["stockfish", "stock fish", "okporoko"],
+  },
+  {
+    id: "dried-fish",
+    name: "Dried / smoked fish",
+    aka: ["Mangala", "Eja kika"],
+    kind: "Fish & meat",
+    what: "Smoked catfish or mackerel, deboned and flaked into soups.",
+    uses: "Most vegetable soups, Concoction rice.",
+    abroad: "Smoked mackerel fillets work well.",
+    match: ["dry fish", "dried fish", "smoked fish", "smoked mackerel"],
+  },
+  {
+    id: "periwinkle",
+    name: "Periwinkles",
+    aka: ["Isam", "Mfi"],
+    kind: "Fish & meat",
+    what: "Small sea snails, usually sold shelled, popular in Efik and Ibibio soups.",
+    uses: "Edikang Ikong, Afang soup.",
+    abroad: "Frozen periwinkles, or small clams/cockles.",
+    match: ["periwinkle"],
+  },
+  {
+    id: "ponmo",
+    name: "Ponmo & Shaki",
+    aka: ["Cow skin", "Kpomo", "Tripe"],
+    kind: "Fish & meat",
+    what: "Ponmo is cooked cow skin; shaki is tripe. Both add chewy texture to soups and stews.",
+    uses: "Assorted meat soups, Ofada stew, Pepper soup.",
+    abroad: "Tripe from butchers; ponmo in African shops. Leave out if you prefer.",
+    match: ["ponmo", "kpomo", "cow skin", "shaki", "tripe"],
+  },
+  {
+    id: "palm-oil",
+    name: "Palm oil",
+    aka: ["Red oil", "Epo pupa"],
+    kind: "Oils",
+    what: "Deep red, flavourful oil pressed from palm fruit.",
+    uses: "Egusi, Efo riro, Ofada stew, Ewa agoyin, Pepper sauce.",
+    abroad:
+      "Red palm oil (look for sustainably sourced). There's no real substitute for its taste.",
+    match: ["palm oil", "red oil"],
+  },
+  {
+    id: "palm-fruit",
+    name: "Palm fruit / Banga",
+    aka: ["Palm nut concentrate", "Ofe akwu"],
+    kind: "Oils",
+    what: "Cooked and pounded palm nuts; the rich cream is the base of banga.",
+    uses: "Banga soup, Banga stew (Ofe Akwu).",
+    abroad: "Tinned palm nut cream (palm soup base) from African shops.",
+    match: ["palm fruit", "palm nut", "banga"],
+  },
+  {
+    id: "yam",
+    name: "Yam (Puna yam)",
+    aka: ["Isu", "Ji", "Doya"],
+    kind: "Staples",
+    what: "Large starchy tuber with rough bark-like skin. Not the same as sweet potato.",
+    uses: "Pounded yam, Asaro, Fried yam, Roasted yam.",
+    abroad: "African yam from African/Caribbean shops. Pounded yam flour works for pounded yam.",
+    match: ["yam"],
+  },
+  {
+    id: "plantain",
+    name: "Plantain",
+    aka: ["Ogede", "Ojoko"],
+    kind: "Staples",
+    what: "Cooking banana. Green = starchy (porridge, chips); yellow/black = sweet (dodo).",
+    uses: "Dodo, Boli, Plantain porridge, Plantain chips.",
+    abroad: "Widely sold in supermarkets and Caribbean shops.",
+    match: ["plantain"],
+  },
+  {
+    id: "garri",
+    name: "Garri",
+    aka: ["Eba", "Gari"],
+    kind: "Staples",
+    what: "Roasted, fermented cassava granules — yellow (with palm oil) or white.",
+    uses: "Eba, soaked garri as a snack.",
+    abroad: "African shops. Fine garri makes smoother eba.",
+    match: ["garri", "gari"],
+  },
+  {
+    id: "ofada",
+    name: "Ofada rice",
+    aka: ["Local rice"],
+    kind: "Staples",
+    what: "Short-grain, partly polished Nigerian rice with a distinctive earthy aroma.",
+    uses: "Ofada rice with Ayamase stew.",
+    abroad: "African shops, or brown short-grain rice.",
+    match: ["ofada"],
+  },
+  {
+    id: "black-eyed-beans",
+    name: "Black-eyed & brown beans",
+    aka: ["Ewa", "Oloyin", "Honey beans"],
+    kind: "Staples",
+    what: "The beans behind Moi moi, Akara and Ewa agoyin. Brown 'oloyin' beans are naturally sweet.",
+    uses: "Moi moi, Akara, Beans porridge, Gbegiri.",
+    abroad:
+      "Black-eyed beans are everywhere; for peeled bean recipes, ready-peeled bean flour saves time.",
+    match: ["black eyed", "black-eyed", "brown beans", "honey beans", "beans"],
+  },
+  {
+    id: "zobo",
+    name: "Zobo leaves",
+    aka: ["Hibiscus", "Roselle", "Isapa"],
+    kind: "Drinks & snacks",
+    what: "Dried deep-red hibiscus calyces brewed into a tangy drink.",
+    uses: "Zobo drink.",
+    abroad: "Dried hibiscus flowers (also sold as 'flor de Jamaica').",
+    match: ["zobo", "roselle", "hibiscus"],
+  },
+  {
+    id: "tiger-nuts",
+    name: "Tiger nuts",
+    aka: ["Aya", "Ofio", "Chufa"],
+    kind: "Drinks & snacks",
+    what: "Small sweet tubers (not actually nuts), eaten as a snack or blended into milk.",
+    uses: "Tiger nut milk (Kunun aya).",
+    abroad: "Health-food shops, or sold as 'chufa'.",
+    match: ["tiger nut"],
+  },
+];
+
+export const guideKinds = Array.from(new Set(guide.map((g) => g.kind)));
+
+/** Guide entries mentioned in a recipe's ingredient lines. */
+export function guideFor(ingredients: string[]): GuideEntry[] {
+  const text = ` ${ingredients.join(" ").toLowerCase()} `;
+  return guide.filter((g) =>
+    g.match.some((m) => new RegExp(`\\b${m.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&")}`).test(text)),
+  );
+}

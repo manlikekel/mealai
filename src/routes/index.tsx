@@ -1,15 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ChefHat, Coffee, Moon, Shuffle, Sun, Sunset } from "lucide-react";
+import { ArrowRight, ChefHat, Coffee, Moon, PartyPopper, Shuffle, Sun, Sunset } from "lucide-react";
 import { InstallButton } from "@/components/InstallButton";
 import { RecipeCard } from "@/components/RecipeCard";
+import { TonightPrep } from "@/components/TonightPrep";
+import { personalPick, useCooked, useRatings } from "@/lib/history";
+import { useLang } from "@/lib/i18n";
+import { useFavorites } from "@/lib/store";
 import { applyDiets, useDiet } from "@/lib/diet";
-import { greeting, useMealTime, usePantry } from "@/lib/pantry";
+import { useMealTime, usePantry } from "@/lib/pantry";
 import { useDailySeed } from "@/lib/personal";
 import { dayKey } from "@/lib/plan";
 import {
   categories,
   dailyPick,
-  mealLabel,
   recipes,
   suggestFromPantry,
   type Recipe,
@@ -46,8 +49,23 @@ function Today() {
   const pool = applyDiets(recipes, diet);
   const daily = useDailySeed(now ? dayKey(now) : "");
   const live = !!now && daily.ready;
+  const { t } = useLang();
+  const cooked = useCooked();
+  const { all: ratings } = useRatings();
+  const { favorites } = useFavorites();
+  const taste = { recent: cooked.recent(10), ratings, favorites };
   const pickFor = (m: MealTime) =>
-    dailyPick(m, date, pool, daily.seed) ?? dailyPick(m, date, recipes, daily.seed);
+    personalPick(m, date, pool, daily.seed, taste) ?? dailyPick(m, date, recipes, daily.seed);
+  const mealName = (m: MealTime) => t(`meal.${m}`);
+  const hour = now?.getHours() ?? -1;
+  const greet =
+    hour < 0
+      ? t("greet.welcome")
+      : hour < 12
+        ? t("greet.morning")
+        : hour < 17
+          ? t("greet.afternoon")
+          : t("greet.evening");
   const menu = day.map((m) => ({ meal: m, recipe: pickFor(m) }));
   const nowPick = pickFor(meal);
   const shuffle = () => daily.shuffle();
@@ -71,33 +89,38 @@ function Today() {
         <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-12 pt-8 md:pb-16 md:grid-cols-[1.2fr_1fr] md:items-end md:pt-20">
           <div>
             <p className="flex items-center gap-2 text-sm font-medium uppercase tracking-[0.2em] text-gold">
-              <Icon className="h-4 w-4" /> {now ? `${mealLabel[meal]} time` : "Today's menu"}
+              <Icon className="h-4 w-4" />{" "}
+              {now ? t("home.mealTime", { meal: mealName(meal) }) : t("home.todaysMenu")}
             </p>
             <h1 className="mt-4 font-display text-[2.6rem] leading-[1.05] sm:text-5xl md:text-6xl">
-              {greeting(now)}.<br />
-              <span className="text-gold">What are we cooking?</span>
+              {greet}.<br />
+              <span className="text-gold">{t("home.question")}</span>
             </h1>
             <p className="mt-5 max-w-lg text-lg text-ink-foreground/75">
-              {recipes.length} authentic Nigerian recipes, a fresh menu every day, and ideas built
-              around what you already have at home.
+              {t("home.tagline", { n: recipes.length })}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/pantry"
                 className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 font-semibold text-accent-foreground transition hover:opacity-90"
               >
-                <ChefHat className="h-5 w-5" /> Cook from my kitchen
+                <ChefHat className="h-5 w-5" /> {t("home.cookFromKitchen")}
               </Link>
               <Link
                 to="/recipes"
                 className="inline-flex items-center gap-2 rounded-full border border-ink-foreground/25 px-6 py-3 font-medium transition hover:bg-ink-foreground/10"
               >
-                Browse the cookbook <ArrowRight className="h-4 w-4" />
+                {t("home.browse")} <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
           {live && nowPick ? (
-            <NowCard meal={meal} pick={nowPick} onShuffle={shuffle} />
+            <NowCard
+              label={`${t("home.chefsPick")} · ${mealName(meal)}`}
+              shuffleLabel={t("shuffle")}
+              pick={nowPick}
+              onShuffle={shuffle}
+            />
           ) : (
             <div className="aspect-[4/3] animate-pulse rounded-3xl bg-ink-foreground/5" />
           )}
@@ -108,15 +131,15 @@ function Today() {
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              Today's menu
+              {t("home.todaysMenu")}
             </p>
-            <h2 className="mt-1 font-display text-3xl md:text-4xl">Breakfast, lunch & dinner</h2>
+            <h2 className="mt-1 font-display text-3xl md:text-4xl">{t("home.bld")}</h2>
           </div>
           <button
             onClick={shuffle}
             className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition hover:border-primary hover:text-primary active:scale-95"
           >
-            <Shuffle className="h-4 w-4" /> Shuffle
+            <Shuffle className="h-4 w-4" /> {t("shuffle")}
           </button>
         </div>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
@@ -134,12 +157,16 @@ function Today() {
               >
                 <RecipeCard
                   recipe={recipe}
-                  eyebrow={m === meal && now ? `${mealLabel[m]} · now` : mealLabel[m]}
+                  eyebrow={m === meal && now ? `${mealName(m)} · ${t("home.now")}` : mealName(m)}
                 />
               </div>
             ) : null,
           )}
         </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pt-10 empty:hidden">
+        <TonightPrep />
       </section>
 
       <section className="mx-auto max-w-6xl px-5 pt-16">
@@ -149,17 +176,17 @@ function Today() {
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-                    From your kitchen
+                    {t("home.fromKitchen")}
                   </p>
                   <h2 className="mt-1 font-display text-3xl">
-                    You can make these for {mealLabel[meal].toLowerCase()}
+                    {t("home.youCanMake", { meal: mealName(meal).toLowerCase() })}
                   </h2>
                 </div>
                 <Link
                   to="/pantry"
                   className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
                 >
-                  Update my ingredients →
+                  {t("home.updateIngredients")}
                 </Link>
               </div>
               <div className="mt-8 grid gap-6 md:grid-cols-3">
@@ -181,17 +208,16 @@ function Today() {
           ) : (
             <div className="flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
               <div>
-                <h2 className="font-display text-3xl">What's in your kitchen?</h2>
+                <h2 className="font-display text-3xl">{t("home.whatsInKitchen")}</h2>
                 <p className="mt-2 max-w-xl text-muted-foreground">
-                  Tell us the ingredients you have and we'll suggest what to cook right now — no
-                  extra trip to the market.
+                  {t("home.whatsInKitchenBody")}
                 </p>
               </div>
               <Link
                 to="/pantry"
                 className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition hover:opacity-90"
               >
-                <ChefHat className="h-5 w-5" /> Add my ingredients
+                <ChefHat className="h-5 w-5" /> {t("home.addIngredients")}
               </Link>
             </div>
           )}
@@ -202,12 +228,12 @@ function Today() {
         <div className="mx-auto flex max-w-6xl items-end justify-between gap-4 px-5">
           <div>
             <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-              Short on time
+              {t("home.shortOnTime")}
             </p>
-            <h2 className="mt-1 font-display text-3xl">Ready in 45 minutes or less</h2>
+            <h2 className="mt-1 font-display text-3xl">{t("home.ready45")}</h2>
           </div>
           <Link to="/recipes" className="shrink-0 text-sm font-semibold text-primary">
-            See all →
+            {t("home.seeAll")}
           </Link>
         </div>
         <div className="no-scrollbar mt-2 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] pb-10 pt-4">
@@ -220,11 +246,29 @@ function Today() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5">
+        <Link
+          to="/party"
+          className="group flex flex-col items-start gap-4 rounded-3xl border border-border bg-card p-6 shadow-soft transition hover:border-primary sm:flex-row sm:items-center sm:justify-between md:p-8"
+        >
+          <div className="flex items-center gap-4">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/20">
+              <PartyPopper className="h-7 w-7 text-accent-foreground dark:text-gold" />
+            </span>
+            <div>
+              <p className="font-display text-2xl">{t("home.party")}</p>
+              <p className="text-sm text-muted-foreground">{t("home.partyBody")}</p>
+            </div>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground">
+            {t("home.partyCta")}{" "}
+            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+          </span>
+        </Link>
         <InstallButton variant="card" />
       </section>
 
       <section className="mx-auto max-w-6xl px-5 pt-16">
-        <h2 className="font-display text-3xl">Explore the cookbook</h2>
+        <h2 className="font-display text-3xl">{t("home.explore")}</h2>
         <div className="mt-6 flex flex-wrap gap-2">
           {categories.map((c) => (
             <Link
@@ -243,11 +287,13 @@ function Today() {
 }
 
 function NowCard({
-  meal,
+  label,
+  shuffleLabel,
   pick,
   onShuffle,
 }: {
-  meal: MealTime;
+  label: string;
+  shuffleLabel: string;
   pick: Recipe;
   onShuffle: () => void;
 }) {
@@ -272,9 +318,7 @@ function NowCard({
           )}
         </div>
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/80 to-transparent p-6 pt-16">
-          <p className="text-xs font-semibold uppercase tracking-widest text-gold">
-            Chef's pick · {mealLabel[meal]}
-          </p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-gold">{label}</p>
           <p className="mt-1 font-display text-2xl">{pick.title}</p>
           <p className="mt-1 text-sm text-ink-foreground/70">
             {pick.prepMinutes + pick.cookMinutes} min · {pick.difficulty}
@@ -286,7 +330,7 @@ function NowCard({
         aria-label="Shuffle today's picks"
         className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-ink/60 px-3 py-2 text-sm font-medium text-ink-foreground backdrop-blur-md transition hover:bg-ink/80 active:scale-95"
       >
-        <Shuffle className="h-4 w-4" /> Shuffle
+        <Shuffle className="h-4 w-4" /> {shuffleLabel}
       </button>
     </div>
   );

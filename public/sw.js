@@ -2,10 +2,10 @@
  * Pages: network first, fall back to the last cached copy (so recipes you've opened work offline).
  * Built assets and recipe photos: cache first, refreshed in the background.
  * Server functions (AI chef) and other non-GET requests are never cached. */
-const VERSION = "obe-v2";
+const VERSION = "obe-v3";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
-const PRECACHE = ["/", "/recipes", "/pantry", "/plan", "/saved", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
+const PRECACHE = ["/", "/recipes", "/pantry", "/plan", "/saved", "/party", "/guide", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

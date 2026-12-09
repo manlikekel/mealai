@@ -12,6 +12,8 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { DietChips } from "@/components/DietChips";
+import { TonightPrep } from "@/components/TonightPrep";
+import { useLang } from "@/lib/i18n";
 import { applyDiets, useDiet } from "@/lib/diet";
 import { autoPlan, dayKey, planMeals, usePlan, weekDays, type PlanMeal } from "@/lib/plan";
 import { usePantry } from "@/lib/pantry";
@@ -40,6 +42,7 @@ function PlanPage() {
   const plan = usePlan();
   const { diet } = useDiet();
   const pantry = usePantry();
+  const { t } = useLang();
   const shop = useShoppingList();
   const days = weekDays(offset);
   const keys = days.map(dayKey);
@@ -86,9 +89,9 @@ function PlanPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-            Meal planner
+            {t("plan.eyebrow")}
           </p>
-          <h1 className="mt-1 font-display text-4xl md:text-5xl">Your week</h1>
+          <h1 className="mt-1 font-display text-4xl md:text-5xl">{t("plan.title")}</h1>
         </div>
         <div className="flex items-center gap-1 rounded-full bg-secondary p-1">
           <button
@@ -99,7 +102,7 @@ function PlanPage() {
             <ChevronLeft className="h-4 w-4" />
           </button>
           <button onClick={() => setOffset(0)} className="px-2 text-sm font-medium">
-            {offset === 0 ? "This week" : range}
+            {offset === 0 ? t("plan.thisWeek") : range}
           </button>
           <button
             aria-label="Next week"
@@ -111,6 +114,10 @@ function PlanPage() {
         </div>
       </div>
 
+      <div className="mt-6 empty:hidden">
+        <TonightPrep compact />
+      </div>
+
       <div className="mt-6">
         <DietChips />
       </div>
@@ -120,21 +127,21 @@ function PlanPage() {
           onClick={fillWeek}
           className="inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2.5 text-sm font-semibold text-accent-foreground"
         >
-          <Sparkles className="h-4 w-4" /> Fill empty meals
+          <Sparkles className="h-4 w-4" /> {t("plan.fill")}
         </button>
         <button
           onClick={toShopping}
           disabled={!count}
           className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-40"
         >
-          <ShoppingBasket className="h-4 w-4" /> Shopping list for the week
+          <ShoppingBasket className="h-4 w-4" /> {t("plan.weekList")}
         </button>
         {count > 0 && (
           <button
             onClick={() => plan.clearDays(keys)}
             className="inline-flex items-center gap-2 px-3 py-2.5 text-sm text-muted-foreground hover:text-destructive"
           >
-            <Trash2 className="h-4 w-4" /> Clear week
+            <Trash2 className="h-4 w-4" /> {t("plan.clearWeek")}
           </button>
         )}
       </div>
@@ -186,7 +193,7 @@ function PlanPage() {
                         )}
                         <span className="min-w-0">
                           <span className="block text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                            {mealLabel[m]}
+                            {t(`meal.${m}`)}
                           </span>
                           <span className="line-clamp-2 text-sm font-medium leading-snug">
                             {r.title}
@@ -207,7 +214,7 @@ function PlanPage() {
                       onClick={() => setPicking({ day: k, meal: m })}
                       className="flex w-full items-center gap-2 rounded-2xl border border-dashed border-border px-3 py-3 text-sm text-muted-foreground transition hover:border-primary hover:text-primary"
                     >
-                      <Plus className="h-4 w-4" /> {mealLabel[m]}
+                      <Plus className="h-4 w-4" /> {t(`meal.${m}`)}
                     </button>
                   );
                 })}

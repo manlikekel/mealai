@@ -10,7 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GuideRouteImport } from './routes/guide'
 import { Route as PantryRouteImport } from './routes/pantry'
+import { Route as PartyRouteImport } from './routes/party'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as RecipesIndexRouteImport } from './routes/recipes/index'
@@ -21,9 +23,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuideRoute = GuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PantryRoute = PantryRouteImport.update({
   id: '/pantry',
   path: '/pantry',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartyRoute = PartyRouteImport.update({
+  id: '/party',
+  path: '/party',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlanRoute = PlanRouteImport.update({
@@ -49,7 +61,9 @@ const RecipesSlugRoute = RecipesSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/guide': typeof GuideRoute
   '/pantry': typeof PantryRoute
+  '/party': typeof PartyRoute
   '/plan': typeof PlanRoute
   '/saved': typeof SavedRoute
   '/recipes/$slug': typeof RecipesSlugRoute
@@ -57,7 +71,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/guide': typeof GuideRoute
   '/pantry': typeof PantryRoute
+  '/party': typeof PartyRoute
   '/plan': typeof PlanRoute
   '/saved': typeof SavedRoute
   '/recipes/$slug': typeof RecipesSlugRoute
@@ -66,7 +82,9 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/guide': typeof GuideRoute
   '/pantry': typeof PantryRoute
+  '/party': typeof PartyRoute
   '/plan': typeof PlanRoute
   '/saved': typeof SavedRoute
   '/recipes/$slug': typeof RecipesSlugRoute
@@ -75,13 +93,30 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/pantry' | '/plan' | '/saved' | '/recipes/$slug' | '/recipes/'
+    | '/'
+    | '/guide'
+    | '/pantry'
+    | '/party'
+    | '/plan'
+    | '/saved'
+    | '/recipes/$slug'
+    | '/recipes/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/pantry' | '/plan' | '/saved' | '/recipes/$slug' | '/recipes'
+  to:
+    | '/'
+    | '/guide'
+    | '/pantry'
+    | '/party'
+    | '/plan'
+    | '/saved'
+    | '/recipes/$slug'
+    | '/recipes'
   id:
     | '__root__'
     | '/'
+    | '/guide'
     | '/pantry'
+    | '/party'
     | '/plan'
     | '/saved'
     | '/recipes/$slug'
@@ -90,7 +125,9 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GuideRoute: typeof GuideRoute
   PantryRoute: typeof PantryRoute
+  PartyRoute: typeof PartyRoute
   PlanRoute: typeof PlanRoute
   SavedRoute: typeof SavedRoute
   RecipesSlugRoute: typeof RecipesSlugRoute
@@ -106,11 +143,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guide': {
+      id: '/guide'
+      path: '/guide'
+      fullPath: '/guide'
+      preLoaderRoute: typeof GuideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pantry': {
       id: '/pantry'
       path: '/pantry'
       fullPath: '/pantry'
       preLoaderRoute: typeof PantryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/party': {
+      id: '/party'
+      path: '/party'
+      fullPath: '/party'
+      preLoaderRoute: typeof PartyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plan': {
@@ -146,7 +197,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GuideRoute: GuideRoute,
   PantryRoute: PantryRoute,
+  PartyRoute: PartyRoute,
   PlanRoute: PlanRoute,
   SavedRoute: SavedRoute,
   RecipesSlugRoute: RecipesSlugRoute,

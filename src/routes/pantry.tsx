@@ -4,9 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { DietChips } from "@/components/DietChips";
-import { FridgeScanner } from "@/components/FridgeScanner";
 import { RecipeCard } from "@/components/RecipeCard";
 import { applyDiets, useDiet } from "@/lib/diet";
+import { useLang } from "@/lib/i18n";
 import { askChef } from "@/lib/chef.functions";
 import { commonIngredients, useMealTime, usePantry } from "@/lib/pantry";
 import { getRecipe, mealLabel, recipes, suggestFromPantry, type MealTime } from "@/lib/recipes";
@@ -29,6 +29,8 @@ const meals: MealTime[] = ["breakfast", "lunch", "dinner", "snack"];
 
 function PantryPage() {
   const pantry = usePantry();
+  const { t } = useLang();
+  const mealName = (m: MealTime) => t(`meal.${m}`);
   const { meal: clockMeal, now } = useMealTime();
   const [picked, setPicked] = useState<MealTime | null>(null);
   const meal = picked ?? clockMeal;
@@ -58,18 +60,10 @@ function PantryPage() {
   return (
     <main className="mx-auto max-w-6xl px-5 pt-12">
       <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-        My kitchen
+        {t("kitchen.eyebrow")}
       </p>
-      <h1 className="mt-1 font-display text-4xl md:text-5xl">What do you have at home?</h1>
-      <p className="mt-3 max-w-2xl text-muted-foreground">
-        Add your ingredients and we'll match them to recipes
-        {now ? `, with ${mealLabel[meal].toLowerCase()} in mind` : ""}. Your list is saved on this
-        device.
-      </p>
-
-      <div className="mt-8">
-        <FridgeScanner have={pantry.items} onAdd={(items) => pantry.add(items.join(","))} />
-      </div>
+      <h1 className="mt-1 font-display text-4xl md:text-5xl">{t("kitchen.title")}</h1>
+      <p className="mt-3 max-w-2xl text-muted-foreground">{t("kitchen.subtitle")}</p>
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.4fr]">
         <section className="min-w-0 rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-6">
@@ -77,22 +71,20 @@ function PantryPage() {
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="e.g. rice, tomatoes, chicken"
+              placeholder={t("kitchen.placeholder")}
               className="min-w-0 flex-1 rounded-full border border-input bg-background px-4 py-2.5 outline-none focus:ring-2 focus:ring-ring"
             />
             <button
               type="submit"
               className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-2.5 font-semibold text-primary-foreground"
             >
-              <Plus className="h-4 w-4" /> Add
+              <Plus className="h-4 w-4" /> {t("add")}
             </button>
           </form>
 
           <div className="mt-5 flex min-h-12 flex-wrap gap-2">
             {pantry.items.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Nothing added yet — type above or tap the common ones below.
-              </p>
+              <p className="text-sm text-muted-foreground">{t("kitchen.empty")}</p>
             ) : (
               pantry.items.map((i) => (
                 <span
@@ -116,12 +108,12 @@ function PantryPage() {
               onClick={pantry.clear}
               className="mt-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-destructive"
             >
-              <Trash2 className="h-3.5 w-3.5" /> Clear all
+              <Trash2 className="h-3.5 w-3.5" /> {t("clearAll")}
             </button>
           )}
 
           <h2 className="mt-8 text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-            Quick add
+            {t("kitchen.quickAdd")}
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {commonIngredients.map((c) => {
@@ -142,14 +134,14 @@ function PantryPage() {
 
         <section className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-sm text-muted-foreground">Cooking for</span>
+            <span className="mr-1 text-sm text-muted-foreground">{t("kitchen.cookingFor")}</span>
             {meals.map((m) => (
               <button
                 key={m}
                 onClick={() => setPicked(m)}
                 className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${meal === m ? "bg-ink text-ink-foreground" : "bg-secondary hover:bg-muted"}`}
               >
-                {mealLabel[m]}
+                {mealName(m)}
                 {m === clockMeal && now ? " · now" : ""}
               </button>
             ))}
@@ -162,12 +154,9 @@ function PantryPage() {
           <div className="mt-6 rounded-3xl bg-ink p-6 text-ink-foreground">
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-gold" />
-              <h2 className="font-display text-2xl">Ask the chef</h2>
+              <h2 className="font-display text-2xl">{t("kitchen.askChef")}</h2>
             </div>
-            <p className="mt-2 text-sm text-ink-foreground/70">
-              AI picks the best three dishes for {mealLabel[meal].toLowerCase()} from your
-              ingredients, with swaps for anything missing.
-            </p>
+            <p className="mt-2 text-sm text-ink-foreground/70">{t("kitchen.askChefBody")}</p>
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -184,7 +173,7 @@ function PantryPage() {
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              {chef.isPending ? "Thinking…" : "Suggest a meal"}
+              {chef.isPending ? t("kitchen.thinking") : t("kitchen.suggest")}
             </button>
             {pantry.items.length === 0 && (
               <p className="mt-2 text-xs text-ink-foreground/60">Add a few ingredients first.</p>
@@ -233,15 +222,11 @@ function PantryPage() {
       {pantry.ready && pantry.items.length > 0 && (
         <>
           <Results
-            title={`Ready to cook for ${mealLabel[meal].toLowerCase()}`}
-            hint="You have everything, or you're one ingredient away."
+            title={`${t("kitchen.ready")} · ${mealName(meal)}`}
+            hint={t("kitchen.readyHint")}
             list={ready}
           />
-          <Results
-            title="Almost there"
-            hint="A quick trip to the market and you're set."
-            list={almost}
-          />
+          <Results title={t("kitchen.almost")} hint={t("kitchen.almostHint")} list={almost} />
           {suggestions.length === 0 && (
             <p className="mt-12 text-center text-muted-foreground">
               No matches yet — try adding staples like onions, pepper or rice.

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { DietChips } from "@/components/DietChips";
 import { RecipeCard } from "@/components/RecipeCard";
 import { applyDiets, useDiet } from "@/lib/diet";
+import { useLang } from "@/lib/i18n";
 import { categories, mealLabel, recipes, type MealTime } from "@/lib/recipes";
 
 type RecipeSearch = {
@@ -46,6 +47,7 @@ function RecipesPage() {
   const navigate = Route.useNavigate();
 
   const { diet } = useDiet();
+  const { t } = useLang();
   const list = useMemo(() => {
     const term = (q ?? "").toLowerCase().trim();
     return applyDiets(recipes, diet).filter(
@@ -64,10 +66,8 @@ function RecipesPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-5 pt-12">
-      <h1 className="font-display text-4xl md:text-5xl">The cookbook</h1>
-      <p className="mt-2 text-muted-foreground">
-        {recipes.length} recipes from every corner of the Nigerian kitchen.
-      </p>
+      <h1 className="font-display text-4xl md:text-5xl">{t("recipes.title")}</h1>
+      <p className="mt-2 text-muted-foreground">{t("recipes.count", { n: recipes.length })}</p>
 
       <div className="mt-8 flex flex-col gap-4">
         <DietChips />
@@ -76,7 +76,7 @@ function RecipesPage() {
           <input
             value={q ?? ""}
             onChange={(e) => set({ q: e.target.value || undefined })}
-            placeholder="Search jollof, egusi, plantain…"
+            placeholder={t("recipes.search")}
             className="w-full rounded-full border border-input bg-card py-3 pl-12 pr-4 text-base outline-none focus:ring-2 focus:ring-ring"
           />
         </label>
@@ -87,7 +87,7 @@ function RecipesPage() {
               onClick={() => set({ meal: meal === m ? undefined : m })}
               className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${meal === m ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-muted"}`}
             >
-              {mealLabel[m]}
+              {t(`meal.${m}`)}
             </button>
           ))}
         </div>
@@ -114,7 +114,7 @@ function RecipesPage() {
             onClick={() => navigate({ search: {}, replace: true })}
             className="ml-3 inline-flex items-center gap-1 font-medium text-primary"
           >
-            <X className="h-3.5 w-3.5" /> Clear filters
+            <X className="h-3.5 w-3.5" /> {t("recipes.clearFilters")}
           </button>
         )}
       </p>
@@ -127,7 +127,7 @@ function RecipesPage() {
         </div>
       ) : (
         <div className="mt-10 rounded-3xl border border-dashed border-border p-10 text-center">
-          <p className="font-display text-2xl">Nothing matches that yet.</p>
+          <p className="font-display text-2xl">{t("recipes.none")}</p>
           <p className="mt-2 text-muted-foreground">
             Try another search, or let us suggest something from your ingredients.
           </p>

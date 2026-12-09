@@ -22,6 +22,10 @@ import { baseServings, scaleLine } from "@/lib/diet";
 import { RecipeCard } from "@/components/RecipeCard";
 import { useFavorites, useShoppingList } from "@/lib/store";
 import { usePantry } from "@/lib/pantry";
+import { YourTake } from "@/components/YourTake";
+import { guideFor } from "@/data/ingredients";
+import { useLang } from "@/lib/i18n";
+import { useCooked, useNotes } from "@/lib/history";
 import { getRecipe, recipes } from "@/lib/recipes";
 
 export const Route = createFileRoute("/recipes/$slug")({
@@ -61,7 +65,18 @@ function RecipePage() {
       .replace(/\(.*\)/, "")
       .trim() || "people";
   const closeCook = useCallback(() => setCooking(false), []);
+  const cookedLog = useCooked();
+  const finishCook = useCallback(() => {
+    setCooking(false);
+    cookedLog.markCooked(recipe.slug);
+    toast.success("Enjoy! Logged as cooked today", {
+      description: "Rate it under “Your take” so your picks learn what you like.",
+    });
+  }, [cookedLog, recipe.slug]);
   const fav = useFavorites();
+  const { t } = useLang();
+  const myNote = useNotes().note(recipe.slug);
+  const explained = guideFor(recipe.ingredients);
   const shopping = useShoppingList();
   const saved = fav.isFavorite(recipe.slug);
 
@@ -114,7 +129,7 @@ function RecipePage() {
 
   return (
     <main>
-      {cooking && <CookMode recipe={recipe} onClose={closeCook} />}
+      {cooking && <CookMode recipe={recipe} onClose={closeCook} onFinish={finishCook} />}
       {planning && <AddToPlan recipe={recipe} onClose={() => setPlanning(false)} />}
       <section className="bg-ink text-ink-foreground">
         <div className="mx-auto grid max-w-6xl gap-6 px-5 pb-10 pt-0 sm:pt-8 md:grid-cols-2 md:items-center md:gap-10 md:py-14">
@@ -130,10 +145,12 @@ function RecipePage() {
             <p className="mt-4 text-lg text-ink-foreground/75">{recipe.description}</p>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-foreground/85">
               <span className="flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-gold" /> Prep {recipe.prepMinutes} min
+                <Clock className="h-4 w-4 text-gold" /> {t("recipe.prep")} {recipe.prepMinutes}{" "}
+                {t("min")}
               </span>
               <span className="flex items-center gap-1.5">
-                <Flame className="h-4 w-4 text-gold" /> Cook {recipe.cookMinutes} min
+                <Flame className="h-4 w-4 text-gold" /> {t("recipe.cook")} {recipe.cookMinutes}{" "}
+                {t("min")}
               </span>
               {recipe.servings && (
                 <span className="flex items-center gap-1.5">
@@ -159,7 +176,7 @@ function RecipePage() {
                 onClick={() => setCooking(true)}
                 className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 font-semibold text-accent-foreground transition hover:opacity-90"
               >
-                <ChefHat className="h-5 w-5" /> Start cooking
+                <ChefHat className="h-5 w-5" /> {t("startCooking")}
               </button>
               <button
                 onClick={() => {
@@ -170,19 +187,19 @@ function RecipePage() {
                 className={`inline-flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-medium transition ${saved ? "border-gold bg-gold/15 text-gold" : "border-ink-foreground/25 hover:bg-ink-foreground/10"}`}
               >
                 <Heart className={`h-4 w-4 ${saved ? "fill-current" : ""}`} />{" "}
-                {saved ? "Saved" : "Save"}
+                {saved ? t("saved") : t("save")}
               </button>
               <button
                 onClick={toBuy}
                 className="inline-flex items-center gap-2 rounded-full border border-ink-foreground/25 px-4 py-3 text-sm font-medium transition hover:bg-ink-foreground/10"
               >
-                <ShoppingBasket className="h-4 w-4" /> Shopping list
+                <ShoppingBasket className="h-4 w-4" /> {t("shoppingList")}
               </button>
               <button
                 onClick={() => setPlanning(true)}
                 className="inline-flex items-center gap-2 rounded-full border border-ink-foreground/25 px-4 py-3 text-sm font-medium transition hover:bg-ink-foreground/10"
               >
-                <CalendarPlus className="h-4 w-4" /> Plan
+                <CalendarPlus className="h-4 w-4" /> {t("plan")}
               </button>
               <button
                 onClick={share}
@@ -213,7 +230,7 @@ function RecipePage() {
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-3xl border border-border bg-card p-6 shadow-soft">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-2xl">Ingredients</h2>
+              <h2 className="font-display text-2xl">{t("recipe.ingredients")}</h2>
               <div className="flex items-center gap-1 rounded-full bg-secondary p-1">
                 <button
                   aria-label="Fewer servings"
@@ -271,13 +288,38 @@ function RecipePage() {
                 </li>
               ))}
             </ul>
+            {explained.length > 0 && (
+              <div className="mt-5 border-t border-border pt-4">
+                <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  {t("recipe.guide")}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {explained.map((g) => (
+                    <Link
+                      key={g.id}
+                      to="/guide"
+                      hash={g.id}
+                      className="rounded-full bg-secondary px-3 py-1 text-xs font-medium hover:bg-muted"
+                    >
+                      {g.name} ↗
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
+          {myNote && (
+            <div className="mt-4 rounded-2xl border border-gold/40 bg-gold/10 p-4 text-sm">
+              <p className="font-semibold">{t("recipe.notes")}</p>
+              <p className="mt-1 whitespace-pre-line">{myNote}</p>
+            </div>
+          )}
         </aside>
 
         <div className="space-y-10">
           {recipe.beforeYouCook.length > 0 && (
             <section>
-              <h2 className="font-display text-2xl">Before you cook</h2>
+              <h2 className="font-display text-2xl">{t("recipe.before")}</h2>
               <ul className="mt-4 space-y-3">
                 {recipe.beforeYouCook.map((b, i) => (
                   <li key={i} className="flex gap-3 text-foreground/85">
@@ -290,9 +332,9 @@ function RecipePage() {
 
           <section>
             <div className="flex items-baseline justify-between">
-              <h2 className="font-display text-2xl">Method</h2>
+              <h2 className="font-display text-2xl">{t("recipe.method")}</h2>
               <span className="text-sm text-muted-foreground">
-                {done.size}/{recipe.directions.length} done
+                {done.size}/{recipe.directions.length} {t("recipe.done")}
               </span>
             </div>
             <ol className="mt-4 space-y-3">
@@ -321,7 +363,8 @@ function RecipePage() {
           {recipe.tips.length > 0 && (
             <section className="rounded-3xl bg-secondary p-6">
               <h2 className="flex items-center gap-2 font-display text-2xl">
-                <Lightbulb className="h-5 w-5 text-accent-foreground" /> Chef's tips
+                <Lightbulb className="h-5 w-5 text-accent-foreground dark:text-gold" />{" "}
+                {t("recipe.tips")}
               </h2>
               <ul className="mt-4 space-y-2">
                 {recipe.tips.map((t, i) => (
@@ -337,8 +380,9 @@ function RecipePage() {
             onClick={() => setCooking(true)}
             className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-semibold text-primary-foreground sm:w-auto"
           >
-            <ChefHat className="h-5 w-5" /> Cook step by step, hands-free
+            <ChefHat className="h-5 w-5" /> {t("cookStepByStep")}
           </button>
+          <YourTake slug={recipe.slug} />
           <p className="text-sm text-muted-foreground">From the cookbook, page {recipe.page}.</p>
         </div>
       </div>

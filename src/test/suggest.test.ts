@@ -2,8 +2,21 @@ import { describe, expect, it } from "vitest";
 import { mealTimeFor, suggestFromPantry, type Recipe } from "@/lib/recipes";
 
 const r = (slug: string, keys: string[], meals: string[]): Recipe => ({
-  slug, title: slug, category: "x", page: 1, description: "", servings: "", prepMinutes: 0, cookMinutes: 0,
-  difficulty: "Easy", mealTimes: meals, keyIngredients: keys, ingredients: [], beforeYouCook: [], directions: [], tips: [],
+  slug,
+  title: slug,
+  category: "x",
+  page: 1,
+  description: "",
+  servings: "",
+  prepMinutes: 0,
+  cookMinutes: 0,
+  difficulty: "Easy",
+  mealTimes: meals,
+  keyIngredients: keys,
+  ingredients: [],
+  beforeYouCook: [],
+  directions: [],
+  tips: [],
 });
 
 describe("meal time", () => {
@@ -15,7 +28,10 @@ describe("meal time", () => {
 });
 
 describe("pantry suggestions", () => {
-  const list = [r("akara", ["beans", "onions", "pepper"], ["breakfast"]), r("jollof", ["rice", "tomatoes", "onions"], ["dinner"])];
+  const list = [
+    r("akara", ["beans", "onions", "pepper"], ["breakfast"]),
+    r("jollof", ["rice", "tomatoes", "onions"], ["dinner"]),
+  ];
   it("uses what I have at home", () => {
     const out = suggestFromPantry(["Rice", "tomatoes"], "dinner", list);
     expect(out[0]?.recipe.slug).toBe("jollof");
