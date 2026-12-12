@@ -31,7 +31,7 @@ export const Route = createFileRoute("/recipes/")({
   },
   head: () => ({
     meta: [
-      { title: "All recipes — Ọbẹ" },
+      { title: "All recipes — ChopWell" },
       {
         name: "description",
         content:

@@ -1,30 +1,29 @@
-# Mealai
+# ChopWell
 
-Extract text and images lets turn this into a cook book app
-Premium app
-That also suggest breakfast lunch and dinner
-Also allow apps to ask me what incredents i have at home 
-Tgen it uses those to suggest a meal having the time of the day in mind
+A free Nigerian cookbook app: 97 recipes from the *All Nigerian Recipes Cookbook* by Flo Madubike, a personal daily breakfast, lunch and dinner menu, and meal ideas built from what's already in your kitchen.
 
-This project was built with [Lovable](https://lovable.dev).
+Everything runs on the device — no account, no sign-in. Built with TanStack Start and connected to Lovable.
 
-**Live app**: https://mealai.lovable.app
+## Features
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/6b1eac6f-7be3-451c-b670-eedb069a3972).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- **Today** — a daily menu that's different on every phone, with Shuffle, and picks that learn from what you cook and rate
+- **Recipes** — search, meal-time, category and diet filters (no beef, no fish, meat-free, vegetarian, no frying, kid-friendly, under 45 min)
+- **Recipe pages** — portion scaling, ingredient checklist, "I cooked this", star ratings, private notes, links to the ingredient guide
+- **Cook mode** — full-screen steps, screen kept awake, step timers, hands-free voice commands and read-aloud
+- **My kitchen** — save what you have at home and see what you can cook now; optional *Ask the chef* (uses Lovable AI)
+- **Meal planner** — plan the week, auto-fill, one shopping list for the week, night-before prep reminders as calendar alarms
+- **Party mode** — scale a whole menu for a crowd with one combined shopping list
+- **Ingredient guide** — what ugu, ogbono, iru and others are, with substitutes abroad
+- **Installable PWA** — works offline, light/dark mode, English, Pidgin, Yorùbá, Igbo and Hausa interface
+- **Backup & restore** — move your data to a new phone with a small file
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```bash
+bun install
+bun run dev      # local dev server
+bun run test     # unit tests
+bun run build    # production build
 ```
+
+Recipe data lives in `src/data/recipes.json`; recipe photos in `public/recipes/`.

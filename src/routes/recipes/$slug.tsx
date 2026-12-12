@@ -37,7 +37,7 @@ export const Route = createFileRoute("/recipes/$slug")({
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
-          { title: `${loaderData.recipe.title} — Ọbẹ` },
+          { title: `${loaderData.recipe.title} — ChopWell` },
           { name: "description", content: loaderData.recipe.description.slice(0, 160) },
           { property: "og:title", content: loaderData.recipe.title },
           { property: "og:description", content: loaderData.recipe.description.slice(0, 160) },
@@ -104,7 +104,7 @@ function RecipePage() {
   const share = async () => {
     const data = {
       title: recipe.title,
-      text: `${recipe.title} — on Ọbẹ`,
+      text: `${recipe.title} — on ChopWell`,
       url: window.location.href,
     };
     try {

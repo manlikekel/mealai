@@ -23,7 +23,7 @@ export function DataBackup() {
     const blob = new Blob(
       [
         JSON.stringify(
-          { app: "obe", version: 1, exportedAt: new Date().toISOString(), data },
+          { app: "chopwell", version: 1, exportedAt: new Date().toISOString(), data },
           null,
           2,
         ),
@@ -34,7 +34,7 @@ export function DataBackup() {
     );
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `obe-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `chopwell-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
     toast.success("Backup saved — open it on your other phone to restore");
@@ -46,7 +46,7 @@ export function DataBackup() {
         app?: string;
         data?: Record<string, unknown>;
       };
-      if (parsed.app !== "obe" || !parsed.data) throw new Error("bad");
+      if ((parsed.app !== "chopwell" && parsed.app !== "obe") || !parsed.data) throw new Error("bad");
       let n = 0;
       for (const [k, v] of Object.entries(parsed.data)) {
         if (!k.startsWith(PREFIX) || !Array.isArray(v)) continue;
@@ -56,7 +56,7 @@ export function DataBackup() {
       toast.success(`Restored ${n} lists from your backup`);
       window.setTimeout(() => window.location.reload(), 700);
     } catch {
-      toast.error("That file isn't an Ọbẹ backup.");
+      toast.error("That file isn't a ChopWell backup.");
     }
   };
 

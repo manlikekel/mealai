@@ -15,7 +15,7 @@ export const Route = createFileRoute("/saved")({
   }),
   head: () => ({
     meta: [
-      { title: "Saved — Ọbẹ" },
+      { title: "Saved — ChopWell" },
       { name: "description", content: "Your saved Nigerian recipes and shopping list." },
     ],
   }),
@@ -41,7 +41,7 @@ function SavedPage() {
       .map((l) => `• ${l.text}`)
       .join("\n");
     try {
-      await navigator.clipboard.writeText(`Shopping list (Ọbẹ)\n${text}`);
+      await navigator.clipboard.writeText(`Shopping list (ChopWell)\n${text}`);
       toast.success("Copied — paste it into WhatsApp or Notes");
     } catch {
       toast.error("Couldn't copy on this device");

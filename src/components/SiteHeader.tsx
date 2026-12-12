@@ -23,7 +23,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-ink-foreground/5 bg-ink pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
         <Link to="/" className="font-display text-2xl font-semibold text-ink-foreground">
-          Ọbẹ<span className="text-gold">.</span>
+          Chop<span className="text-gold">Well</span>
         </Link>
         <nav className="hidden items-center gap-1 md:flex">
           {navItems.map(({ to, label, exact }) => (

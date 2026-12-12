@@ -23,7 +23,7 @@ import { useShoppingList } from "@/lib/store";
 export const Route = createFileRoute("/plan")({
   head: () => ({
     meta: [
-      { title: "Meal plan — Ọbẹ" },
+      { title: "Meal plan — ChopWell" },
       {
         name: "description",
         content:

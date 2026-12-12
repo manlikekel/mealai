@@ -14,7 +14,7 @@ import { getRecipe, mealLabel, recipes, suggestFromPantry, type MealTime } from 
 export const Route = createFileRoute("/pantry")({
   head: () => ({
     meta: [
-      { title: "My kitchen — Ọbẹ" },
+      { title: "My kitchen — ChopWell" },
       {
         name: "description",
         content:

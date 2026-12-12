@@ -78,7 +78,7 @@ export function reminderIcs(preps: Prep[], at: Date): string {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Obe//Cookbook//EN",
+    "PRODID:-//ChopWell//Cookbook//EN",
     "BEGIN:VEVENT",
     `UID:${stamp}-${Math.random().toString(36).slice(2)}@obe`,
     `DTSTAMP:${stamp}`,
@@ -96,7 +96,7 @@ export function reminderIcs(preps: Prep[], at: Date): string {
   ].join("\r\n");
 }
 
-export function downloadIcs(ics: string, name = "obe-prep-reminder.ics") {
+export function downloadIcs(ics: string, name = "chopwell-prep-reminder.ics") {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
   a.download = name;

@@ -22,7 +22,7 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Ọbẹ — Today's Nigerian menu" },
+      { title: "ChopWell — Today's Nigerian menu" },
       {
         name: "description",
         content:

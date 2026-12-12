@@ -25,7 +25,7 @@ export function InstallButton({ variant = "pill" }: { variant?: "pill" | "card" 
           <div className="flex items-center gap-4">
             <img src="/icon-192.png" alt="" className="h-14 w-14 rounded-2xl" />
             <div>
-              <p className="font-display text-2xl">Get Ọbẹ on your phone</p>
+              <p className="font-display text-2xl">Get ChopWell on your phone</p>
               <p className="text-sm text-ink-foreground/70">
                 Opens full-screen, works offline in the kitchen, no app store needed.
               </p>
@@ -77,7 +77,7 @@ export function InstallButton({ variant = "pill" }: { variant?: "pill" | "card" 
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary font-display">
                     Ọ
                   </span>
-                  Open Ọbẹ from your home screen
+                  Open ChopWell from your home screen
                 </li>
               </ol>
             </div>

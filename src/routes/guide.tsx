@@ -8,7 +8,7 @@ import { recipes } from "@/lib/recipes";
 export const Route = createFileRoute("/guide")({
   head: () => ({
     meta: [
-      { title: "Ingredient guide — Ọbẹ" },
+      { title: "Ingredient guide — ChopWell" },
       {
         name: "description",
         content:

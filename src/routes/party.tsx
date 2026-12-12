@@ -20,7 +20,7 @@ import { useShoppingList, useStoredList } from "@/lib/store";
 export const Route = createFileRoute("/party")({
   head: () => ({
     meta: [
-      { title: "Party mode — Ọbẹ" },
+      { title: "Party mode — ChopWell" },
       {
         name: "description",
         content:
@@ -122,7 +122,7 @@ function PartyPage() {
       .join("\n\n");
     try {
       await navigator.clipboard.writeText(
-        `Party shopping list for ${guests} guests (Ọbẹ)\n\n${text}`,
+        `Party shopping list for ${guests} guests (ChopWell)\n\n${text}`,
       );
       toast.success("Copied — paste it into WhatsApp");
     } catch {
