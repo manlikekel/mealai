@@ -17,6 +17,7 @@ import {
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { AddToPlan } from "@/components/AddToPlan";
+import { Confetti } from "@/components/Confetti";
 import { CookMode } from "@/components/CookMode";
 import { baseServings, scaleLine } from "@/lib/diet";
 import { RecipeCard } from "@/components/RecipeCard";
@@ -26,7 +27,9 @@ import { YourTake } from "@/components/YourTake";
 import { guideFor } from "@/data/ingredients";
 import { useLang } from "@/lib/i18n";
 import { useCooked, useNotes } from "@/lib/history";
-import { getRecipe, recipes } from "@/lib/recipes";
+import { catLabel, fmtDuration, haptic } from "@/lib/format";
+import { DishImage } from "@/components/RecipeCard";
+import { getRecipe, recipes, type MealTime } from "@/lib/recipes";
 
 export const Route = createFileRoute("/recipes/$slug")({
   loader: ({ params }) => {
@@ -56,6 +59,7 @@ function RecipePage() {
   const [got, setGot] = useState<Set<number>>(new Set());
   const [cooking, setCooking] = useState(false);
   const [planning, setPlanning] = useState(false);
+  const [celebrate, setCelebrate] = useState(false);
   const base = baseServings(recipe.servings);
   const [serves, setServes] = useState(base);
   const factor = serves / base;
@@ -68,6 +72,9 @@ function RecipePage() {
   const cookedLog = useCooked();
   const finishCook = useCallback(() => {
     setCooking(false);
+    setCelebrate(true);
+    haptic(40);
+    window.setTimeout(() => setCelebrate(false), 3200);
     cookedLog.markCooked(recipe.slug);
     toast.success("Enjoy! Logged as cooked today", {
       description: "Rate it under “Your take” so your picks learn what you like.",
@@ -128,7 +135,54 @@ function RecipePage() {
   };
 
   return (
-    <main>
+    <main className="pb-20 md:pb-0">
+      <div className="fixed inset-x-0 bottom-[calc(4.4rem+env(safe-area-inset-bottom))] z-30 px-3 md:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-2 rounded-full border border-border bg-card/95 p-1.5 shadow-soft backdrop-blur-xl">
+          <button
+            onClick={() => {
+              haptic();
+              setCooking(true);
+            }}
+            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-gold font-semibold text-accent-foreground active:scale-[0.98]"
+          >
+            <ChefHat className="h-5 w-5" /> {t("startCooking")}
+          </button>
+          <button
+            aria-label={saved ? t("saved") : t("save")}
+            aria-pressed={saved}
+            onClick={() => {
+              haptic();
+              fav.toggle(recipe.slug);
+              toast(saved ? "Removed from saved" : "Saved to your recipes");
+            }}
+            className={`flex h-11 w-11 items-center justify-center rounded-full ${saved ? "bg-gold/15 text-accent-foreground dark:text-gold" : "bg-secondary"}`}
+          >
+            <Heart className={`h-5 w-5 ${saved ? "fill-current" : ""}`} />
+          </button>
+          <button
+            aria-label={t("plan")}
+            onClick={() => setPlanning(true)}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary"
+          >
+            <CalendarPlus className="h-5 w-5" />
+          </button>
+          <button
+            aria-label={t("shoppingList")}
+            onClick={toBuy}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary"
+          >
+            <ShoppingBasket className="h-5 w-5" />
+          </button>
+          <button
+            aria-label="Share recipe"
+            onClick={share}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary"
+          >
+            <Share2 className="h-5 w-5" />
+          </button>
+        </div>
+      </div>
+      {celebrate && <Confetti />}
       {cooking && <CookMode recipe={recipe} onClose={closeCook} onFinish={finishCook} />}
       {planning && <AddToPlan recipe={recipe} onClose={() => setPlanning(false)} />}
       <section className="bg-ink text-ink-foreground">
@@ -139,19 +193,27 @@ function RecipePage() {
               search={{ category: recipe.category }}
               className="inline-flex items-center gap-1.5 text-sm text-ink-foreground/70 hover:text-ink-foreground"
             >
-              <ArrowLeft className="h-4 w-4" /> {recipe.category}
+              <ArrowLeft className="h-4 w-4" /> {catLabel(recipe.category)}
             </Link>
             <h1 className="mt-4 font-display text-4xl leading-tight md:text-5xl">{recipe.title}</h1>
-            <p className="mt-4 text-lg text-ink-foreground/75">{recipe.description}</p>
+            <p className="mt-3 text-base text-ink-foreground/75 md:mt-4 md:text-lg">
+              {recipe.description}
+            </p>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-foreground/85">
               <span className="flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-gold" /> {t("recipe.prep")} {recipe.prepMinutes}{" "}
-                {t("min")}
+                <Clock className="h-4 w-4 text-gold" /> {t("recipe.prep")}{" "}
+                {fmtDuration(recipe.prepMinutes)}
               </span>
-              <span className="flex items-center gap-1.5">
-                <Flame className="h-4 w-4 text-gold" /> {t("recipe.cook")} {recipe.cookMinutes}{" "}
-                {t("min")}
-              </span>
+              {recipe.cookMinutes > 0 ? (
+                <span className="flex items-center gap-1.5">
+                  <Flame className="h-4 w-4 text-gold" /> {t("recipe.cook")}{" "}
+                  {fmtDuration(recipe.cookMinutes)}
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5">
+                  <Flame className="h-4 w-4 text-gold" /> No cooking
+                </span>
+              )}
               {recipe.servings && (
                 <span className="flex items-center gap-1.5">
                   <Users className="h-4 w-4 text-gold" /> {recipe.servings}
@@ -167,11 +229,11 @@ function RecipePage() {
                   key={m}
                   className="rounded-full border border-gold/40 px-3 py-0.5 text-xs uppercase tracking-wider text-gold"
                 >
-                  {m}
+                  {t(`meal.${m as MealTime}`)}
                 </span>
               ))}
             </div>
-            <div className="mt-8 flex flex-wrap gap-2">
+            <div className="mt-8 hidden flex-wrap gap-2 md:flex">
               <button
                 onClick={() => setCooking(true)}
                 className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 font-semibold text-accent-foreground transition hover:opacity-90"
@@ -211,17 +273,9 @@ function RecipePage() {
             </div>
           </div>
           <div className="order-first -mx-5 overflow-hidden bg-ink-foreground/5 sm:mx-0 sm:rounded-3xl md:order-none">
-            {recipe.image ? (
-              <img
-                src={recipe.image}
-                alt={recipe.title}
-                className="aspect-[4/3] w-full object-cover"
-              />
-            ) : (
-              <div className="flex aspect-[4/3] items-center justify-center font-display text-7xl text-gold">
-                {recipe.title.charAt(0)}
-              </div>
-            )}
+            <div className="aspect-[4/3] w-full">
+              <DishImage recipe={recipe} eager sizes="(min-width: 768px) 50vw, 100vw" />
+            </div>
           </div>
         </div>
       </section>
@@ -273,7 +327,10 @@ function RecipePage() {
               {recipe.ingredients.map((ing, i) => (
                 <li key={i}>
                   <button
-                    onClick={() => setGot((s) => flip(s, i))}
+                    onClick={() => {
+                      haptic();
+                      setGot((s) => flip(s, i));
+                    }}
                     className="flex w-full items-start gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-muted"
                   >
                     <span
@@ -341,7 +398,10 @@ function RecipePage() {
               {recipe.directions.map((d, i) => (
                 <li key={i}>
                   <button
-                    onClick={() => setDone((s) => flip(s, i))}
+                    onClick={() => {
+                      haptic();
+                      setDone((s) => flip(s, i));
+                    }}
                     className={`flex w-full gap-4 rounded-2xl border p-4 text-left transition ${done.has(i) ? "border-primary/30 bg-primary/5" : "border-border bg-card hover:border-primary/40"}`}
                   >
                     <span
@@ -389,9 +449,7 @@ function RecipePage() {
 
       {related.length > 0 && (
         <section className="mx-auto max-w-6xl px-5 pt-16">
-          <h2 className="font-display text-3xl">
-            More {recipe.category.replace(/^Nigerian /, "").toLowerCase()}
-          </h2>
+          <h2 className="font-display text-3xl">More {catLabel(recipe.category).toLowerCase()}</h2>
           <div className="mt-6 grid gap-6 md:grid-cols-3">
             {related.map((r) => (
               <RecipeCard key={r.slug} recipe={r} />

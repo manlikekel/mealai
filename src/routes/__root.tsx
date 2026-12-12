@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -156,7 +157,9 @@ function RootComponent() {
       <SiteHeader />
       <div className="min-h-[70vh] pb-28 md:pb-0">
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
+        <PageFade>
+          <Outlet />
+        </PageFade>
         <footer className="mt-24 border-t border-border py-10 text-center text-sm text-muted-foreground">
           Recipes from the <em>All Nigerian Recipes Cookbook</em> by Flo Madubike.
         </footer>
@@ -164,5 +167,15 @@ function RootComponent() {
       <BottomNav />
       <Toaster position="top-center" />
     </QueryClientProvider>
+  );
+}
+
+/** Gentle fade between pages (keyed by path only, so typing in a search box doesn't re-trigger it). */
+function PageFade({ children }: { children: ReactNode }) {
+  const path = useRouterState({ select: (st) => st.location.pathname });
+  return (
+    <div key={path} className="animate-in fade-in duration-300 motion-reduce:animate-none">
+      {children}
+    </div>
   );
 }

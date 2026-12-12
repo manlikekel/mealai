@@ -1,7 +1,17 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ChefHat, Coffee, Moon, PartyPopper, Shuffle, Sun, Sunset } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  ChefHat,
+  Coffee,
+  Moon,
+  PartyPopper,
+  Search,
+  Shuffle,
+  Sun,
+  Sunset,
+} from "lucide-react";
 import { InstallButton } from "@/components/InstallButton";
-import { RecipeCard } from "@/components/RecipeCard";
+import { DishImage, RecipeCard } from "@/components/RecipeCard";
 import { TonightPrep } from "@/components/TonightPrep";
 import { personalPick, useCooked, useRatings } from "@/lib/history";
 import { useLang } from "@/lib/i18n";
@@ -10,6 +20,7 @@ import { applyDiets, useDiet } from "@/lib/diet";
 import { useMealTime, usePantry } from "@/lib/pantry";
 import { useDailySeed } from "@/lib/personal";
 import { dayKey } from "@/lib/plan";
+import { catLabel, fmtDuration, totalMinutes } from "@/lib/format";
 import {
   categories,
   dailyPick,
@@ -50,6 +61,7 @@ function Today() {
   const daily = useDailySeed(now ? dayKey(now) : "");
   const live = !!now && daily.ready;
   const { t } = useLang();
+  const navigate = useNavigate();
   const cooked = useCooked();
   const { all: ratings } = useRatings();
   const { favorites } = useFavorites();
@@ -92,23 +104,41 @@ function Today() {
               <Icon className="h-4 w-4" />{" "}
               {now ? t("home.mealTime", { meal: mealName(meal) }) : t("home.todaysMenu")}
             </p>
-            <h1 className="mt-4 font-display text-[2.6rem] leading-[1.05] sm:text-5xl md:text-6xl">
+            <h1 className="mt-3 font-display text-[2.1rem] leading-[1.08] sm:mt-4 sm:text-5xl md:text-6xl">
               {greet}.<br />
               <span className="text-gold">{t("home.question")}</span>
             </h1>
-            <p className="mt-5 max-w-lg text-lg text-ink-foreground/75">
+            <p className="mt-5 hidden max-w-lg text-lg text-ink-foreground/75 sm:block">
               {t("home.tagline", { n: recipes.length })}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = new FormData(e.currentTarget).get("q")?.toString().trim();
+                void navigate({ to: "/recipes", search: q ? { q } : {} });
+              }}
+              className="relative mt-5 max-w-lg sm:mt-7"
+              role="search"
+            >
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-foreground/50" />
+              <input
+                name="q"
+                type="search"
+                enterKeyHint="search"
+                placeholder={t("recipes.search")}
+                className="h-12 w-full rounded-full border border-ink-foreground/15 bg-ink-foreground/10 pl-12 pr-4 text-base text-ink-foreground placeholder:text-ink-foreground/50 outline-none focus:border-gold focus:bg-ink-foreground/15"
+              />
+            </form>
+            <div className="mt-4 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
               <Link
                 to="/pantry"
-                className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 font-semibold text-accent-foreground transition hover:opacity-90"
+                className="inline-flex items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-accent-foreground transition hover:opacity-90 sm:px-6 sm:py-3 sm:text-base"
               >
                 <ChefHat className="h-5 w-5" /> {t("home.cookFromKitchen")}
               </Link>
               <Link
                 to="/recipes"
-                className="inline-flex items-center gap-2 rounded-full border border-ink-foreground/25 px-6 py-3 font-medium transition hover:bg-ink-foreground/10"
+                className="inline-flex items-center gap-2 rounded-full border border-ink-foreground/25 px-5 py-2.5 text-sm font-medium transition hover:bg-ink-foreground/10 sm:px-6 sm:py-3 sm:text-base"
               >
                 {t("home.browse")} <ArrowRight className="h-4 w-4" />
               </Link>
@@ -277,7 +307,7 @@ function Today() {
               search={{ category: c }}
               className="rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition hover:border-primary hover:text-primary"
             >
-              {c.replace(/^Nigerian /, "")}
+              {catLabel(c)}
             </Link>
           ))}
         </div>
@@ -305,23 +335,18 @@ function NowCard({
         className="group relative block overflow-hidden rounded-3xl bg-ink-foreground/5 ring-1 ring-ink-foreground/10"
       >
         <div className="aspect-[4/3] overflow-hidden">
-          {pick.image ? (
-            <img
-              src={pick.image}
-              alt={pick.title}
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center font-display text-6xl text-gold">
-              {pick.title.charAt(0)}
-            </div>
-          )}
+          <DishImage
+            recipe={pick}
+            eager
+            sizes="(min-width: 768px) 45vw, 100vw"
+            className="transition-transform duration-700 group-hover:scale-105"
+          />
         </div>
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/80 to-transparent p-6 pt-16">
           <p className="text-xs font-semibold uppercase tracking-widest text-gold">{label}</p>
           <p className="mt-1 font-display text-2xl">{pick.title}</p>
           <p className="mt-1 text-sm text-ink-foreground/70">
-            {pick.prepMinutes + pick.cookMinutes} min · {pick.difficulty}
+            {fmtDuration(totalMinutes(pick))} · {pick.difficulty}
           </p>
         </div>
       </Link>

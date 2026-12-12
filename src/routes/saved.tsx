@@ -74,7 +74,7 @@ function SavedPage() {
         <History />
       ) : tab === "recipes" ? (
         saved.length ? (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
             {saved.map((r) => (
               <RecipeCard key={r.slug} recipe={r} />
             ))}

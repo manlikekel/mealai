@@ -5,6 +5,7 @@ import { DietChips } from "@/components/DietChips";
 import { RecipeCard } from "@/components/RecipeCard";
 import { applyDiets, useDiet } from "@/lib/diet";
 import { useLang } from "@/lib/i18n";
+import { catLabel } from "@/lib/format";
 import { categories, mealLabel, recipes, type MealTime } from "@/lib/recipes";
 
 type RecipeSearch = {
@@ -50,7 +51,9 @@ function RecipesPage() {
   const { t } = useLang();
   const list = useMemo(() => {
     const term = (q ?? "").toLowerCase().trim();
-    const ordered = [...recipes].sort((a, b) => Number(a.category.startsWith("Kids")) - Number(b.category.startsWith("Kids")));
+    const ordered = [...recipes].sort(
+      (a, b) => Number(a.category.startsWith("Kids")) - Number(b.category.startsWith("Kids")),
+    );
     return applyDiets(ordered, diet).filter(
       (r) =>
         (!category || r.category === category) &&
@@ -92,7 +95,7 @@ function RecipesPage() {
             </button>
           ))}
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-2">
+        <div className="fade-x no-scrollbar flex gap-2 overflow-x-auto pb-2 pr-10">
           <Chip active={!category} onClick={() => set({ category: undefined })}>
             All
           </Chip>
@@ -102,7 +105,7 @@ function RecipesPage() {
               active={category === c}
               onClick={() => set({ category: category === c ? undefined : c })}
             >
-              {c.replace(/^Nigerian /, "")}
+              {catLabel(c)}
             </Chip>
           ))}
         </div>
@@ -121,7 +124,7 @@ function RecipesPage() {
       </p>
 
       {list.length ? (
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {list.map((r) => (
             <RecipeCard key={r.slug} recipe={r} />
           ))}

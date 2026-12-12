@@ -44,7 +44,7 @@ function GuidePage() {
           className="w-full rounded-full border border-input bg-card py-3 pl-12 pr-4 outline-none focus:ring-2 focus:ring-ring"
         />
       </label>
-      <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
+      <div className="fade-x no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1 pr-10">
         {[null, ...guideKinds].map((k) => (
           <button
             key={k ?? "all"}

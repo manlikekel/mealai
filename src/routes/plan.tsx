@@ -18,6 +18,7 @@ import { applyDiets, useDiet } from "@/lib/diet";
 import { autoPlan, dayKey, planMeals, usePlan, weekDays, type PlanMeal } from "@/lib/plan";
 import { usePantry } from "@/lib/pantry";
 import { mealLabel, recipes } from "@/lib/recipes";
+import { catLabel, fmtDuration, totalMinutes } from "@/lib/format";
 import { useShoppingList } from "@/lib/store";
 
 export const Route = createFileRoute("/plan")({
@@ -292,7 +293,7 @@ function Picker({ slot, onClose }: { slot: { day: string; meal: PlanMeal }; onCl
                 <span>
                   <span className="block font-medium">{r.title}</span>
                   <span className="text-xs text-muted-foreground">
-                    {r.prepMinutes + r.cookMinutes} min · {r.category.replace(/^Nigerian /, "")}
+                    {fmtDuration(totalMinutes(r))} · {catLabel(r.category)}
                   </span>
                 </span>
               </button>

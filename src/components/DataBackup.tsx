@@ -46,7 +46,8 @@ export function DataBackup() {
         app?: string;
         data?: Record<string, unknown>;
       };
-      if ((parsed.app !== "chopwell" && parsed.app !== "obe") || !parsed.data) throw new Error("bad");
+      if ((parsed.app !== "chopwell" && parsed.app !== "obe") || !parsed.data)
+        throw new Error("bad");
       let n = 0;
       for (const [k, v] of Object.entries(parsed.data)) {
         if (!k.startsWith(PREFIX) || !Array.isArray(v)) continue;

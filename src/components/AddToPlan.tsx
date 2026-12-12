@@ -55,7 +55,7 @@ export function AddToPlan({ recipe, onClose }: { recipe: Recipe; onClose: () => 
         </div>
 
         <p className="mt-5 text-sm font-semibold">Day</p>
-        <div className="no-scrollbar -mx-6 mt-2 flex gap-2 overflow-x-auto px-6">
+        <div className="fade-x no-scrollbar -mx-6 mt-2 flex gap-2 overflow-x-auto px-6 pr-12">
           {days.map((d, i) => {
             const k = dayKey(d);
             const on = k === day;

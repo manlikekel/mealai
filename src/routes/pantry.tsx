@@ -252,7 +252,7 @@ function Results({
     <section className="pt-14">
       <h2 className="font-display text-3xl">{title}</h2>
       <p className="mt-1 text-muted-foreground">{hint}</p>
-      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
         {list.map((s) => (
           <RecipeCard
             key={s.recipe.slug}

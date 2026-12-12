@@ -21,7 +21,10 @@ export type Recipe = {
 };
 
 export const recipes = data as Recipe[];
-export const categories = Array.from(new Set(recipes.map((r) => r.category)));
+/** Categories in book order, with the kids & babies section last. */
+export const categories = Array.from(new Set(recipes.map((r) => r.category))).sort(
+  (a, b) => Number(a.startsWith("Kids")) - Number(b.startsWith("Kids")),
+);
 export const getRecipe = (slug: string) => recipes.find((r) => r.slug === slug);
 
 export function mealTimeFor(hour: number): MealTime {
