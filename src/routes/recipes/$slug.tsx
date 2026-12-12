@@ -215,7 +215,7 @@ function RecipePage() {
               <img
                 src={recipe.image}
                 alt={recipe.title}
-                className="aspect-[4/3] w-full object-cover object-top"
+                className="aspect-[4/3] w-full object-cover"
               />
             ) : (
               <div className="flex aspect-[4/3] items-center justify-center font-display text-7xl text-gold">

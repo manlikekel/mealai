@@ -184,7 +184,7 @@ function PlanPage() {
                             src={r.image}
                             alt=""
                             loading="lazy"
-                            className="h-12 w-12 shrink-0 rounded-xl object-cover object-top lg:h-16 lg:w-full"
+                            className="h-12 w-12 shrink-0 rounded-xl object-cover lg:h-16 lg:w-full"
                           />
                         ) : (
                           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ink font-display text-gold lg:h-16 lg:w-full">
@@ -282,7 +282,7 @@ function Picker({ slot, onClose }: { slot: { day: string; meal: PlanMeal }; onCl
                     src={r.image}
                     alt=""
                     loading="lazy"
-                    className="h-12 w-12 rounded-xl object-cover object-top"
+                    className="h-12 w-12 rounded-xl object-cover"
                   />
                 ) : (
                   <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink font-display text-gold">

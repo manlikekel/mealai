@@ -26,4 +26,4 @@ bun run test     # unit tests
 bun run build    # production build
 ```
 
-Recipe data lives in `src/data/recipes.json`; recipe photos in `public/recipes/`.
+Recipe data lives in `src/data/recipes.json`; dish photos in `public/dishes/`.

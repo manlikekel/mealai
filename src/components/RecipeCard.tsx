@@ -42,7 +42,7 @@ export function RecipeCard({
               alt={recipe.title}
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full items-center justify-center bg-ink font-display text-4xl text-gold">

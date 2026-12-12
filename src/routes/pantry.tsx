@@ -200,7 +200,7 @@ function PantryPage() {
                         <img
                           src={r.image}
                           alt=""
-                          className="h-20 w-20 shrink-0 rounded-xl object-cover object-top"
+                          className="h-20 w-20 shrink-0 rounded-xl object-cover"
                         />
                       )}
                       <div>
